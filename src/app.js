@@ -21,7 +21,17 @@ function h(tag, attrs, ...kids){
   return el;
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const LOGO = '<svg viewBox="24 24 208 208"><path fill="currentColor" fill-rule="evenodd" d="M84 24H172C201.76 24 232 54.24 232 84V172C232 201.76 201.76 232 172 232H84C54.24 232 24 201.76 24 172V84C24 54.24 54.24 24 84 24ZM67 57H85A10 10 0 0 1 95 67V85A10 10 0 0 1 85 95H67A10 10 0 0 1 57 85V67A10 10 0 0 1 67 57ZM119 57H137A10 10 0 0 1 147 67V85A10 10 0 0 1 137 95H119A10 10 0 0 1 109 85V67A10 10 0 0 1 119 57ZM171 57H189A10 10 0 0 1 199 67V85A10 10 0 0 1 189 95H171A10 10 0 0 1 161 85V67A10 10 0 0 1 171 57ZM67 109H85A10 10 0 0 1 95 119V137A10 10 0 0 1 85 147H67A10 10 0 0 1 57 137V119A10 10 0 0 1 67 109ZM128 148.85C110.75 137.35 103.85 125.85 105 116.65C106.15 107.45 114.2 102.85 119.95 102.85C124.55 102.85 126.85 106.3 128 109.75C129.15 106.3 131.45 102.85 136.05 102.85C141.8 102.85 149.85 107.45 151 116.65C152.15 125.85 145.25 137.35 128 148.85ZM171 109H189A10 10 0 0 1 199 119V137A10 10 0 0 1 189 147H171A10 10 0 0 1 161 137V119A10 10 0 0 1 171 109ZM67 161H85A10 10 0 0 1 95 171V189A10 10 0 0 1 85 199H67A10 10 0 0 1 57 189V171A10 10 0 0 1 67 161ZM119 161H137A10 10 0 0 1 147 171V189A10 10 0 0 1 137 199H119A10 10 0 0 1 109 189V171A10 10 0 0 1 119 161ZM171 161H189A10 10 0 0 1 199 171V189A10 10 0 0 1 189 199H171A10 10 0 0 1 161 189V171A10 10 0 0 1 171 161Z"></path></svg>';
 const ICONS = {
+  home:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/></svg>',
+  users:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5c.6-3.600 3-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 5a3.300 3.300 0 0 1 0 6.200M18.500 14.500c1.700.8 2.700 2.500 3 5"/></svg>',
+  useradd:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5c.6-3.600 3-5.500 6.500-5.500s5.900 1.900 6.500 5.500M19 8v6M16 11h6"/></svg>',
+  back:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>',
+  search:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
+  share:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.500 12 3.500l4 4M5 13v5.500A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V13"/></svg>',
+  camera:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.500-2.500h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3"/></svg>',
+  send:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
   flight:'<svg width="20" height="20" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>',
   car:'<svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 16V12l2-5h10l2 5v4"/><path d="M3 16h18v2H3z"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/><path d="M5 12h14"/></svg>',
   taxi:'<svg width="20" height="20" viewBox="0 0 24 24"><path d="M10 4h4v3"/><path d="M5 16V12l2-5h10l2 5v4"/><path d="M3 16h18v2H3z"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></svg>',
@@ -54,14 +64,14 @@ const KIND_LABEL = Object.fromEntries(KINDS);
 const CUR = {NOK:'kr', PLN:'zł', EUR:'€'};
 
 const CATS = {
-  'Mat':      {bg:'#fbe4e4', ink:'#a11d24', icon:'food'},
-  'Kafé':     {bg:'#f4e6d8', ink:'#7a4416', icon:'cup'},
-  'Shopping': {bg:'#fbefd6', ink:'#8a5a00', icon:'bag'},
-  'Museum':   {bg:'#dcebf3', ink:'#0b4c72', icon:'museum'},
-  'Se':       {bg:'#e2f6d5', ink:'#163300', icon:'activity'},
-  'Utflukt':  {bg:'#d9efe6', ink:'#054d28', icon:'train'},
-  'Kveld':    {bg:'#e6e0f3', ink:'#3d2a78', icon:'moon'},
-  'Annet':    {bg:'#eef0ec', ink:'#3e403d', icon:'other'}
+  'Mat':      {bg:'#ddeb84', ink:'#8e2547', icon:'food'},
+  'Kafé':     {bg:'#f9c6d2', ink:'#8e2547', icon:'cup'},
+  'Shopping': {bg:'#c23f66', ink:'#ffffff', icon:'bag'},
+  'Museum':   {bg:'#8e2547', ink:'#f9c6d2', icon:'museum'},
+  'Se':       {bg:'#f9e4ea', ink:'#a9335a', icon:'activity'},
+  'Utflukt':  {bg:'#cfe3ec', ink:'#2a0e18', icon:'train'},
+  'Kveld':    {bg:'#2a0e18', ink:'#ddeb84', icon:'moon'},
+  'Annet':    {bg:'#f3e6ea', ink:'#6e5660', icon:'other'}
 };
 function catOf(name){ const k = Object.keys(CATS).find(c => c.toLowerCase() === String(name||'').trim().toLowerCase()); return k ? [k, CATS[k]] : [name ? String(name) : 'Annet', CATS.Annet]; }
 function catStyle(c){ return '--c-bg:' + c.bg + ';--c-ink:' + c.ink + ';'; }
@@ -77,7 +87,7 @@ function dayLabel(iso, short){
   return short ? cap(w.slice(0,3)) + ' ' + d.getUTCDate() + '.' : cap(w) + ' ' + d.getUTCDate() + '. ' + MON[d.getUTCMonth()];
 }
 function money(n, cur){ return nf.format(n) + ' ' + (CUR[cur] || cur || 'kr'); }
-const PALETTE = ['#1c1c1e','#3a3a3c','#6b2e12','#9f531b','#636366','#402011'];
+const PALETTE = ['#c23f66','#8e2547','#4f6b16','#2a0e18','#a34d2f','#35687c','#6b4a9c','#1f6b52'];
 function hashColor(s){ let x=0; for (const c of String(s)) x = (x*31 + c.charCodeAt(0)) | 0; return PALETTE[Math.abs(x) % PALETTE.length]; }
 
 const sheet = document.getElementById('sheet');
@@ -87,7 +97,7 @@ const S = {
   db:null, user:null, assets:null, me:null, canWrite:true,
   trip:null, items:[], ideas:[], members:{}, profiles:{},
   packing:[], personal:{}, prep:{}, loaded:{trip:false, items:false, ideas:false, members:false}, confirmed:false, timedOut:false, noDb:false,
-  view: (h => h === 'papirer' ? 'penger' : ['plan','ideer','pakk','penger','hjem'].includes(h) ? h : 'plan')(location.hash.slice(1)),
+  view: (h => h === 'papirer' ? 'penger' : ['plan','ideer','pakk','penger','hjem','chat','venner'].includes(h) ? h : 'plan')(location.hash.slice(1)),
   tripId: null, trips:[], profileDocs:{}, memberDocs:{}, tripMembers:{}, homeTab:'next',
   filter:'all', boardMode:'tavle', rsvp:{}, chat:{}, chatSubs:{}, bring:{}, polls:{}, friends:null, groups:null, pending:new Set(), joined:false, skipNick:false, flash:new Set(), prevAllIn:null
 };
@@ -182,7 +192,7 @@ render();
   }, () => { S.loaded.trips = true; render(); });
   db.collection('profiles').onSnapshot(s => { S.profileDocs = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); S.loaded.profiles = true; mergeMembers(); render(); }, () => {});
 
-  if (!S.tripId){ S.view = 'hjem'; for (const k of ['trip','items','ideas','members']) S.loaded[k] = true; S.confirmed = true; clearTimeout(timer); render(); return; }
+  if (!S.tripId){ if (!HOME_VIEWS.includes(S.view)) S.view = 'hjem'; for (const k of ['trip','items','ideas','members']) S.loaded[k] = true; S.confirmed = true; clearTimeout(timer); render(); return; }
   const base = 'trips/' + S.tripId + '/';
   S.db = { doc: p => p === 'trip/main' ? db.doc('trips/' + S.tripId) : db.doc(base + p), collection: p => db.collection(base + p) };
   window.yaffleTrip = S.tripId;
@@ -190,10 +200,10 @@ render();
   S.db.doc('trip/main').onSnapshot(s => {
     S.trip = s.exists ? s.data() : null; done('trip', s);
     // Et treff har ingen egen planside: vis forsiden og åpne treffet
-    if (isTreff(S.trip) && !S.treffOpened){ S.treffOpened = true; S.view = 'hjem'; try { localStorage.removeItem('yaffle-trip'); } catch(_){} const id = S.tripId; setTimeout(() => treffSheet(id), 300); }
+    if (isTreff(S.trip) && !S.treffOpened){ S.treffOpened = true; S.view = 'hjem'; try { localStorage.removeItem('yaffle-trip'); } catch(_){} const id = S.tripId; setTimeout(() => { const t = S.trips.find(x => x.id === id); if (t) openTreff(t); }, 400); }
     render();
   }, onErr('trip'));
-  S.db.collection('items').onSnapshot(s => { S.items = s.docs.map(d => ({id:d.id, ...d.data()})); done('items', s); render(); }, onErr('items'));
+  S.db.collection('items').onSnapshot(s => { S.items = s.docs.map(d => ({id:d.id, ...d.data()})); done('items', s); render(); if (itemDetailId && sheet.open) itemDetail(itemDetailId); }, onErr('items'));
   S.db.collection('ideas').onSnapshot(s => {
     S.ideas = s.docs.map(d => ({id:d.id, ...d.data()}));
     const now = new Set(S.ideas.filter(isAllIn).map(i => i.id));
@@ -244,7 +254,7 @@ async function refreshProfiles(){
 
 window.addEventListener('hashchange', () => {
   const v = location.hash.slice(1);
-  if (['plan','ideer','pakk','penger','hjem'].includes(v) && v !== S.view){ S.view = v; render(); }
+  if (['plan','ideer','pakk','penger','hjem','chat','venner'].includes(v) && v !== S.view){ S.view = v; render(); }
 });
 function go(v){ S.view = v; try { history.replaceState(null, '', '#' + v); } catch(e){ location.hash = v; } render(); }
 
@@ -252,42 +262,15 @@ function go(v){ S.view = v; try { history.replaceState(null, '', '#' + v); } cat
 function render(){
   const app = document.getElementById('app');
   const y = window.scrollY;
-  const hs = document.getElementById('plan-scroll'); const hx = hs ? hs.scrollLeft : null;
   const keep = {}; app.querySelectorAll('input[id]').forEach(el => { if (el.value) keep[el.id] = el.value; });
   const focusId = document.activeElement && app.contains(document.activeElement) ? document.activeElement.id : null;
-  app.replaceChildren(...[...view(), footer()].flat(9).filter(k => k != null && k !== false));
+  app.replaceChildren(...[...view()].flat(9).filter(k => k != null && k !== false));
   for (const [id, v] of Object.entries(keep)){ const el = document.getElementById(id); if (el && !el.value) el.value = v; }
   if (focusId){ const el = document.getElementById(focusId); if (el) el.focus({preventScroll:true}); }
-  app.classList.toggle('wide', S.view === 'ideer' || S.view === 'plan');
   window.scrollTo(0, y);
-  const hs2 = document.getElementById('plan-scroll'); if (hs2 && hx != null) hs2.scrollLeft = hx;
   S.flash.clear();
 }
 
-function footSvg(url){
-  const footCache = footSvg.cache || (footSvg.cache = {});
-  if (!footCache[url]) footCache[url] = fetch(url).then(r => r.ok ? r.text() : '').then(t => t
-    .replace(/<\?xml[^>]*>/, '').replace(/<title>[^<]*<\/title>/, '')
-    
-    .replace(/\swidth="\d+" height="\d+"/, ' aria-hidden="true"')).catch(() => '');
-  return footCache[url];
-}
-window.addEventListener('yaffle:logo', () => render());
-function footer(){
-  if (S.db && !S.loaded.trip) return null;
-  const L = window.yaffleLogo;
-  const logo = L ? L.lockup() : '/brand/yay-waffle/yay-waffles-app.svg';
-  let mark;
-  if (!L || L.inline()){
-    // «Yay, waffle» med Y og affle uthevet: inline så fargene følger lys/mørk modus
-    mark = h('span', {class:'foot-logo inline', role:'img', 'aria-label':'Yay, waffles (Yaffle)'});
-    footSvg(logo).then(svg => { if (svg) mark.innerHTML = svg; });
-  } else mark = h('span', {class:'foot-logo', role:'img', 'aria-label':'Yaffle', style:"--logo:url('" + logo + "')"});
-  return h('footer', {class:'foot'},
-    mark,
-    h('p', null, 'Yaffle samler turen på ett sted: plan og bookinger, idéer dere vil gjøre, pakkeliste og hva det koster. Hele gjengen ser det samme, så ingen trenger å lete i chatten.'),
-    h('p', {class:'foot-meta'}, 'Laget for venninnegjengen'));
-}
 
 function view(){
   const loading = S.db && !S.loaded.trip;
@@ -296,7 +279,9 @@ function view(){
   if (S.db && !S.loaded.trip && S.timedOut) return [topBar(), h('div', {class:'notice'}, 'Får ikke kontakt med turen akkurat nå. Sjekk nettet, så prøver siden igjen av seg selv.')];
 
   if (S.me && S.canWrite && S.loaded.profiles && !S.skipNick && !(S.profileDocs[S.me] && S.profileDocs[S.me].nick)) return [topBar(), onboard()];
-  if (S.view === 'hjem' || !S.tripId) return [topBar(), ...homeView()];
+  if (S.view === 'chat') return [...chatListView(), bottomNav()];
+  if (S.view === 'venner') return [friendsView(), bottomNav()];
+  if (S.view === 'hjem' || !S.tripId) return [topBar(), ...homeView(), bottomNav()];
 
   if (!S.trip) return [topBar(), h('div', {class:'onboard'},
     h('h2', null, 'Fant ikke turen'),
@@ -304,7 +289,7 @@ function view(){
     h('button', {class:'btn dark', onclick:() => goHome()}, 'Til turene dine')
   )];
 
-  const out = [topBar(), hero()];
+  const out = [hero()];
   if (S.timedOut) out.push(h('div', {class:'notice'}, 'Får ikke kontakt akkurat nå, så det du ser kan være utdatert.'));
   if (!S.canWrite) out.push(h('div', {class:'notice'}, 'Du kan se turen, men ikke endre den. Be den som administrerer turen om å legge til e-posten din.'));
   out.push(...tabs());
@@ -312,42 +297,28 @@ function view(){
   else if (S.view === 'ideer') out.push(...boardView());
   else if (S.view === 'pakk') out.push(...packView());
   else if (S.view === 'penger') out.push(...moneyView());
-
-  if (S.canWrite){
-    if (S.view === 'ideer') out.push(h('button', {class:'fab', 'aria-label':'Ny idé', title:'Ny idé', onclick:() => ideaSheet(null)}, '+'));
-  }
+  if (S.canWrite && S.view === 'plan') out.push(h('div', {class:'addbar'}, h('button', {type:'button', class:'btn primary', onclick:() => ideaSheet(null)}, h('span', {svg:ICONS.plus, style:'display:inline-flex'}), 'Legg til sted')));
   return out;
 }
 
 // Toppen: hele «Yay, waffles»-logoen. Med Veiskille vises symbolet og navnet som før.
-function brandLockup(){
-  const L = window.yaffleLogo;
-  if (L && !L.inline()) return [h('span', {class:'brandmark', 'aria-hidden':'true', svg: L.svg()}), h('b', null, 'Yaffle')];
-  const el = h('span', {class:'brandlock', 'aria-hidden':'true'});
-  footSvg(L ? L.lockup() : '/brand/yay-waffle/yay-waffles-app.svg').then(svg => { if (svg) el.innerHTML = svg; });
-  return el;
-}
 function topBar(){
   return h('div', {class:'top'},
-    h('a', {class:'brand', href:'#plan', 'aria-label':'Yaffle, til forsiden', onclick: e => { e.preventDefault(); goHome(); }}, brandLockup()),
-    S.me ? h('button', {class:'mebtn', 'aria-label':'Din profil', onclick:() => meSheet()}, face(S.me)) : null
+    h('a', {class:'brand', href:'#hjem', 'aria-label':'Yaffle, til forsiden', onclick: e => { e.preventDefault(); goHome(); }},
+      h('span', {class:'brandmark', 'aria-hidden':'true', svg:LOGO}), h('span', {class:'wordmark', 'aria-hidden':'true'}, 'Yaffle')),
+    S.me ? h('button', {class:'mebtn', 'aria-label':'Din profil', onclick:() => meSheet()}, face(S.me, false, true)) : null
   );
 }
-
-function crew(){
-  const ids = memberIds(); if (!ids.length) return null;
-  const sorted = ids.slice().sort((a, b) => (a === S.me ? -1 : b === S.me ? 1 : nameOf(a).localeCompare(nameOf(b), 'nb')));
-  const missing = Math.max(0, groupSize() - ids.length);
-  return h('section', {class:'crew', 'aria-label':'Gjengen'},
-    h('div', {class:'crew-label'}, 'Gjengen'),
-    h('div', {class:'crew-row'},
-      sorted.map(id => h(id === S.me ? 'button' : 'div', {class:'crew-person', onclick: id === S.me ? () => meSheet() : null, 'aria-label': id === S.me ? 'Endre profilen din' : null},
-        face(id, false, true),
-        h('span', null, id === S.me ? nameOf(id) + ' (deg)' : nameOf(id)),
-        id === S.me && !(S.members[id] && S.members[id].photo) ? h('small', null, '+ bilde') : null)),
-      Array.from({length:missing}, () => h('div', {class:'crew-person'}, h('span', {class:'face big ghost', 'aria-hidden':'true'}, '?'), h('span', {class:'muted'}, 'Ikke logget inn')))
-    ));
+const HOME_VIEWS = ['hjem', 'chat', 'venner'];
+function bottomNav(){
+  const unread = S.trips.reduce((n, t) => n + unreadChat(t.id), 0);
+  const item = (id, label, icon, badge) => h('button', {type:'button', class:'bn-item', 'aria-current': S.view === id ? 'page' : null, onclick:() => { if (S.view !== id){ go(id); window.scrollTo(0, 0); } }},
+    h('span', {class:'bn-ic', svg:icon, 'aria-hidden':'true'}), label, badge ? h('b', {class:'chatbadge', 'aria-label':badge + ' uleste'}, badge) : null);
+  return h('div', {class:'bottomnav'},
+    h('nav', {class:'bn', 'aria-label':'Hovedmeny'}, item('hjem', 'Hjem', ICONS.home), item('chat', 'Chat', ICONS.chat, unread), item('venner', 'Venner', ICONS.users)),
+    h('button', {type:'button', class:'bn-add', 'aria-label':'Lag noe nytt', onclick:() => createSheet(), svg:ICONS.plus}));
 }
+
 
 function resizeImage(file, max){
   return new Promise((res, rej) => {
@@ -387,10 +358,6 @@ function meSheet(){
       const ok = await saveProfile({nick: v});
       if (ok) toast('Navnet er lagret');
     }}, field('Navn', 'me-nick', nick), h('div', {class:'actions'}, h('span'), h('button', {class:'btn primary', type:'submit'}, 'Lagre navn'))),
-    window.yaffleLogo ? h('div', {class:'field', style:'margin-top:18px'}, h('label', null, 'Logo (test)'),
-      h('div', {class:'seg', role:'group', 'aria-label':'Velg logo'}, window.yaffleLogo.list.map(l => h('button', {type:'button', 'aria-pressed': String(window.yaffleLogo.current() === l.id),
-        onclick: e => { window.yaffleLogo.set(l.id); e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); render(); toast('Logoen er byttet på denne enheten'); }}, l.label))),
-      h('p', {class:'muted', style:'margin:6px 0 0;font-size:13px'}, 'Bytter logo i appen og fanen bare for deg, så du kan teste.')) : null,
     h('div', {class:'field', style:'margin-top:18px'}, h('label', null, 'Kalender'),
       h('button', {class:'btn ghost', type:'button', onclick:() => calendarSheet()}, 'Vis Yaffle i kalenderen min')),
     h('div', {class:'me-links'},
@@ -399,48 +366,35 @@ function meSheet(){
   );
 }
 
+function coverImg(src, fallback, cls){
+  return h('img', {class:cls || 'cover', src: src || fallback, alt:'', referrerpolicy:'no-referrer', onerror: e => { if (!e.target.dataset.fb){ e.target.dataset.fb = '1'; e.target.src = fallback; } }});
+}
+const HUS = '/brand/cover-hus.svg', VAFFEL = '/brand/cover-vaffel.svg';
 function hero(){
-  const t = S.trip, days = tripDays();
-  let range = '';
-  if (days.length){
-    const a = D(days[0]), b = D(days[days.length-1]);
-    range = a.getUTCMonth() === b.getUTCMonth()
-      ? a.getUTCDate() + '.–' + b.getUTCDate() + '. ' + MONL[b.getUTCMonth()]
-      : a.getUTCDate() + '. ' + MON[a.getUTCMonth()] + ' – ' + b.getUTCDate() + '. ' + MON[b.getUTCMonth()];
-  }
-  const cd = countdown();
-  const ids = memberIds();
-  const nights = Math.max(0, days.length - 1);
-  const cover = tripCover(t);
-  const edit = S.canWrite ? e => { if (!e.target.closest('button')) tripSheet(); } : null;
-  return h('header', {class:'hero' + (cover ? ' has-cover' : '') + (edit ? ' editable' : ''), onclick:edit,
-      role: edit ? 'button' : null, tabindex: edit ? '0' : null, 'aria-label': edit ? 'Endre turdetaljer' : null,
-      onkeydown: edit ? e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget){ e.preventDefault(); tripSheet(); } } : null},
-    edit ? h('span', {class:'hero-edit', 'aria-hidden':'true'}, 'Endre') : null,
-    cover ? h('img', {class:'hero-bg', src:cover, alt:'', referrerpolicy:'no-referrer', onerror: e => { e.target.closest('.hero').classList.remove('has-cover'); e.target.remove(); }}) : null,
-    h('h1', null, t.title || 'Turen'),
-    heroDates(days),
-    h('div', {class:'hero-row'},
-      h('span', {class:'countpill' + (cd.live ? ' live' : '')}, cd.pill),
-      nights > 0 ? h('span', {class:'hd-nights'}, nights + (nights === 1 ? ' natt' : ' netter')) : null,
-      cd.daysTo != null && cd.daysTo <= 5 && cd.daysTo >= 0 && packLeft() ? h('button', {class:'countpill todo', onclick:() => go('pakk')}, packLeft() + ' igjen å pakke') : null,
-      S.tripId ? chatButton(S.tripId, t.title) : null,
-      ids.length ? h('button', {class:'stack-btn', 'aria-label':'Se gjengen', onclick:() => crewSheet()},
-        h('span', {class:'faces'}, ids.slice(0, 5).map(id => face(id, true)))) : null)
+  const t = S.trip, days = tripDays(), cd = countdown(), ids = memberIds();
+  const n = S.tripId ? (subscribeChat(S.tripId), unreadChat(S.tripId)) : 0;
+  const round = (icon, label, fn, badge) => h('button', {type:'button', class:'roundbtn', 'aria-label':label, onclick:fn}, h('span', {svg:icon, style:'display:inline-flex', 'aria-hidden':'true'}), badge ? h('b', {class:'chatbadge'}, badge) : null);
+  return h('header', {class:'triphead'},
+    h('div', {class:'tripcover'}, coverImg(tripCover(t), HUS),
+      h('div', {class:'tripcover-bar'}, round(ICONS.back, 'Tilbake til turene', () => goHome()),
+        h('span', null,
+          round(ICONS.chat, n ? 'Chat, ' + n + ' nye meldinger' : 'Chat', () => chatSheet(S.tripId, t.title), n),
+          round(ICONS.useradd, 'Inviter flere', () => inviteSheet()),
+          S.canWrite ? round(ICONS.edit, 'Endre turdetaljer', () => tripSheet()) : null))),
+    h('div', {class:'tripname'},
+      h('div', null, h('h1', null, t.title || 'Turen'),
+        h('p', null, [days.length ? dateSpan(days[0], days[days.length - 1]) : 'Datoer ikke satt', cd.pill].filter(Boolean).join(', '))),
+      ids.length ? h('button', {class:'stack-btn', 'aria-label':'Se gjengen', onclick:() => crewSheet()}, h('span', {class:'faces'}, ids.slice(0, 5).map(id => face(id, true)))) : null)
   );
+}
+// 12.–15. mars, eller 30. april – 2. mai
+function dateSpan(from, to){
+  const a = D(from), b = D(to || from);
+  if (from === (to || from)) return a.getUTCDate() + '. ' + MONL[a.getUTCMonth()];
+  return a.getUTCMonth() === b.getUTCMonth() ? a.getUTCDate() + '.–' + b.getUTCDate() + '. ' + MONL[b.getUTCMonth()] : a.getUTCDate() + '. ' + MONL[a.getUTCMonth()] + ' – ' + b.getUTCDate() + '. ' + MONL[b.getUTCMonth()];
 }
 
 // Datoene under turnavnet: TOR 19. — SØN 22. NOVEMBER
-function heroDates(days){
-  if (!days.length) return h('span', {class:'hero-dates'}, 'Datoer ikke satt');
-  const a = D(days[0]), b = D(days[days.length - 1]);
-  const wd = d => WD[d.getUTCDay()].slice(0, 3);
-  const sameMonth = a.getUTCMonth() === b.getUTCMonth();
-  const left = wd(a) + ' ' + a.getUTCDate() + '.' + (sameMonth ? '' : ' ' + MONL[a.getUTCMonth()]);
-  const right = wd(b) + ' ' + b.getUTCDate() + '. ' + MONL[b.getUTCMonth()];
-  return h('div', {class:'hero-dates'},
-    h('span', {class:'hd-range'}, days.length > 1 ? [left, h('span', {class:'hd-sep', 'aria-hidden':'true'}), right] : right));
-}
 
 function crewSheet(){
   const ids = memberIds().slice().sort((a, b) => (a === S.me ? -1 : b === S.me ? 1 : nameOf(a).localeCompare(nameOf(b), 'nb')));
@@ -465,11 +419,6 @@ function countdown(){
   return {big:'Hjemme igjen', small:'Håper det var en fin tur', pill:'hjemme igjen'};
 }
 
-function summary(){
-  const cd = countdown();
-  return h('section', {class:'summary', 'aria-label':'Nedtelling'},
-    h('div', {class:'big'}, cd.big, cd.small ? h('small', null, cd.small) : null));
-}
 
 /* ---------- penger ---------- */
 // Kurser til NOK hentes fra Frankfurter (ECB-kurser). Reserven brukes hvis den ikke svarer.
@@ -529,20 +478,18 @@ function moneyView(){
 
 function tabs(){
   const nIdeas = S.ideas.filter(i => !isoDate(i.day) || !tripDays().includes(i.day)).length;
-  const nFiles = S.items.reduce((a, i) => a + (i.attachments || []).length, 0);
   const t = (id, label, n) => h('button', {class:'tab', role:'tab', 'aria-selected': String(S.view === id), onclick:() => go(id)}, label, n ? h('sup', null, n) : null);
-  const hints = {plan:'Alt dere har booket, dag for dag.', ideer:'Gi hjerte til det du vil gjøre, og flytt favorittene inn på en dag.', papirer:'Boardingkort, kvitteringer og bekreftelser samlet.', penger:'Hva turen koster, med kvitteringene.'};
-  return [h('nav', {class:'tabs', role:'tablist', 'aria-label':'Visning'}, t('plan','Plan'), t('ideer','Idéer', nIdeas), t('pakk','Pakk', packLeft() || null), t('penger','Penger'))];
+  return [h('nav', {class:'tabs', role:'tablist', 'aria-label':'Visning'}, t('plan','Plan'), t('ideer','Steder', nIdeas), t('pakk','Pakk', packLeft() || null), t('penger','Penger'))];
 }
 
 /* ---------- plan ---------- */
 function sortKey(x){ return (x.time || '') + '|' + String(x.order != null ? x.order : 999).padStart(4,'0') + '|' + (x.createdAt || 0); }
 
 function planView(){
-  const days = tripDays(); const cols = [];
+  const days = tripDays();
   const stays = S.items.filter(i => i.kind === 'stay' && isoDate(i.date) && isoDate(i.endDate));
   const now = new Date(); const todayIso = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
-  days.forEach((day, idx) => {
+  const cols = days.map(day => {
     // Bookinger uten klokkeslett (f.eks. taxi) plasseres foran neste booking med klokkeslett, etter rekkefølgen de ble lagt inn
     const dayItems = S.items.filter(i => i.date === day).sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || (a.createdAt || 0) - (b.createdAt || 0));
     const eff = new Map();
@@ -557,36 +504,62 @@ function planView(){
       ...S.ideas.filter(i => i.day === day).map(i => ({type:'idea', x:i}))
     ].sort((a, b) => key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0);
     const sleeping = stays.filter(s => s.date < day && s.endDate > day);
-    const d = D(day);
-    cols.push(h('section', {class:'day' + (day === todayIso ? ' today' : ''), 'aria-label':dayLabel(day)},
-      h('div', {class:'dayinfo'},
-        h('div', {class:'dayhead'},
-          h('div', {class:'daynum'}, d.getUTCDate()),
-          h('div', {class:'dayname'}, cap(WD[d.getUTCDay()]), h('span', null, 'Dag ' + (idx+1) + (placesOn(day).length ? ' · ' + placesOn(day).join(' → ') : ''))),
-          idx === 0 ? h('span', {class:'daytag'}, 'Avreise') : idx === days.length - 1 ? h('span', {class:'daytag'}, 'Hjemreise') : null
-        ),
-        weatherLine(day),
-        sleeping.map(s => h('div', {class:'sleep'}, h('span', {class:'tile stay', style:'width:24px;height:24px;border-radius:8px', svg:ICONS.stay}), h('span', null, 'Dere bor på ', h('b', {style:'color:var(--ink)'}, s.title))))
-      ),
-      h('div', {class:'stack', style:'flex:1;align-content:start'},
-        groupTravel(entries).map(e => e.type === 'travel' ? travelBlock(e.items) : e.type === 'item' ? itemCard(e.x) : plannedIdeaCard(e.x)),
-        entries.length === 0 ? h('p', {class:'muted', style:'margin:4px'}, 'Fri dag så langt. Flytt en idé hit fra tavla.') : null
-      ),
-      S.canWrite ? h('button', {class:'addcard', style:'margin-top:10px', onclick:() => itemSheet(null, day)}, h('b', null, '+'), 'Legg til') : null
-    ));
+    const d = D(day), where = placesOn(day);
+    return h('section', {class:'pday' + (day === todayIso ? ' today' : ''), id:'dag-' + day, 'aria-label':dayLabel(day)},
+      h('div', {class:'pday-head'},
+        h('h2', null, d.getUTCDate() + '. ' + MONL[d.getUTCMonth()] + ' ', h('span', null, WD[d.getUTCDay()]), day === todayIso ? h('em', null, 'I dag') : null),
+        S.canWrite ? h('button', {type:'button', class:'roundbtn soft', 'aria-label':'Legg til ' + dayLabel(day).toLowerCase(), onclick:() => addToDaySheet(day), svg:ICONS.plus}) : null),
+      where.length ? h('p', {class:'pday-where'}, where.join(' → ')) : null,
+      weatherLine(day),
+      entries.map(e => e.type === 'item' ? itemRow(e.x) : plannedIdeaRow(e.x)),
+      !entries.length ? h('p', {class:'muted pday-empty'}, 'Ingen planer ennå') : null,
+      sleeping.map(s => h('p', {class:'sleep'}, h('span', {svg:ICONS.stay, 'aria-hidden':'true'}), 'Dere bor på ' + s.title)));
   });
   const loose = S.items.filter(i => !days.includes(i.date));
-  if (loose.length) cols.push(h('section', {class:'day'},
-    h('div', {class:'dayhead'}, h('div', {class:'dayname'}, 'Uten dato', h('span', null, 'Utenfor turdatoene'))),
-    h('div', {class:'stack'}, loose.sort((a,b) => sortKey(a) < sortKey(b) ? -1 : 1).map(itemCard))
-  ));
-  if (!cols.length) return [h('div', {class:'empty'}, h('h3', null, 'Ingen datoer ennå'), h('p', null, 'Legg inn når turen starter og slutter, så får hver dag sin egen kolonne.'))];
-  const scroller = h('div', {class:'hscroll', id:'plan-scroll', tabindex:'0', 'aria-label':'Reiseplan per dag'}, cols);
-  const jump = idx => { const col = scroller.children[idx]; if (col) scroller.scrollTo({left: col.offsetLeft - scroller.children[0].offsetLeft, behavior:'smooth'}); };
-  const chips = h('div', {class:'daychips-row', role:'group', 'aria-label':'Gå til dag'},
-    days.map((d, idx) => h('button', {class: d === todayIso ? 'today' : null, onclick:() => jump(idx)}, dayLabel(d, true))));
-  if (!S.jumpedToday && days.includes(todayIso)){ S.jumpedToday = true; setTimeout(() => jump(days.indexOf(todayIso)), 60); }
-  return [prepCard(), days.length > 1 ? chips : null, scroller];
+  if (loose.length) cols.push(h('section', {class:'pday'},
+    h('div', {class:'pday-head'}, h('h2', null, 'Uten dato ', h('span', null, 'utenfor turdatoene'))),
+    loose.sort((a,b) => sortKey(a) < sortKey(b) ? -1 : 1).map(itemRow)));
+  if (!cols.length) return [h('div', {class:'empty'}, h('h3', null, 'Ingen datoer ennå'), h('p', null, 'Legg inn når turen starter og slutter, så får hver dag sin egen plan.'), S.canWrite ? h('button', {class:'btn primary', style:'margin-top:14px', onclick:() => tripSheet()}, 'Velg datoer') : null)];
+  const jump = day => { const el = document.getElementById('dag-' + day); if (el) el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'}); };
+  const chips = h('div', {class:'daypick', role:'group', 'aria-label':'Gå til dag'},
+    days.map(d => h('button', {type:'button', class: d === todayIso ? 'today' : null, 'aria-label':dayLabel(d), onclick:() => jump(d)}, h('span', null, WD[D(d).getUTCDay()].slice(0, 3)), h('b', null, D(d).getUTCDate() + '.'))));
+  if (!S.jumpedToday && days.includes(todayIso) && todayIso !== days[0]){ S.jumpedToday = true; setTimeout(() => jump(todayIso), 60); }
+  return [days.length > 1 ? chips : null, prepCard(), h('div', {class:'pdays'}, cols)];
+}
+function itemRow(i){
+  const kind = i.kind || 'other', atts = (i.attachments || []).length;
+  const st = i.booked === 'no' ? ['todo', 'Må bookes'] : i.pay === 'unpaid' ? ['todo', 'Ikke betalt'] : i.booked === 'yes' ? ['ok', 'Booket'] : null;
+  const range = isoDate(i.endDate) && i.endDate !== i.date ? 'til ' + dayLabel(i.endDate, true).toLowerCase() : null;
+  return h('button', {type:'button', class:'row', onclick:() => itemDetail(i.id)},
+    h('span', {class:'row-ic', svg:ICONS[kind] || ICONS.other, 'aria-hidden':'true'}),
+    h('span', {class:'row-txt'}, h('b', null, i.title || KIND_LABEL[kind] || 'Uten navn'),
+      h('small', null, i.time ? h('strong', null, i.time) : null, range ? cap(range) : KIND_LABEL[kind] || 'Annet', atts ? h('span', {class:'row-att', svg:ICONS.clip, 'aria-label':atts + ' vedlegg'}) : null)),
+    st ? h('span', {class:'pill ' + st[0]}, st[1]) : null);
+}
+function ideaThumb(i, cls){
+  const img = ideaImage(i), c = catOf(i.category)[1];
+  return h('span', {class:'thumbimg' + (cls ? ' ' + cls : ''), style:catStyle(c), 'aria-hidden':'true'}, h('span', {svg:ICONS[c.icon] || ICONS.other, style:'display:inline-flex'}),
+    img ? h('img', {src:img.src, alt:'', loading:'lazy', referrerpolicy:'no-referrer', onerror: e => e.target.remove()}) : null);
+}
+function plannedIdeaRow(i){
+  const who = heartsOf(i);
+  return h('button', {type:'button', class:'row', onclick:() => ideaDetail(i.id)}, ideaThumb(i),
+    h('span', {class:'row-txt'}, h('b', null, i.title || 'Sted'), h('small', null, i.time ? h('strong', null, i.time) : null, catOf(i.category)[0])),
+    who.length ? h('span', {class:'faces'}, who.slice(0, 4).map(id => face(id, true))) : null);
+}
+let itemDetailId = null;
+function itemDetail(id){
+  const i = S.items.find(x => x.id === id);
+  if (!i){ if (itemDetailId && sheet.open) sheet.close(); return; }
+  openSheet(h('div', {class:'itemdetail'}, itemCard(i)));
+  itemDetailId = id;
+}
+sheet.addEventListener('close', () => { itemDetailId = null; });
+function addToDaySheet(day){
+  const opt = (icon, t, d, fn) => h('button', {type:'button', class:'typecard', onclick:fn}, h('span', {class:'typeicon', svg:icon, 'aria-hidden':'true'}), h('span', {class:'typetxt'}, h('b', null, t), h('span', null, d)));
+  openSheet(h('h2', null, dayLabel(day)), h('div', {class:'typegrid'},
+    opt(ICONS.pin, 'Et sted', 'Restaurant, kafé, museum eller noe dere vil se', () => ideaSheet(null, {day})),
+    opt(ICONS.flight, 'En booking', 'Fly, overnatting, taxi eller billetter, med kvittering', () => itemSheet(null, day))));
 }
 
 /* ---------- før dere reiser: apper og ting å ordne ---------- */
@@ -761,8 +734,8 @@ function itemCard(i){
       ) : null
     ),
     S.canWrite ? h('button', {class:'iconbtn edit', onclick:() => itemSheet(i)}, 'Endre') : h('span'),
-    (bookedPill(i) || payPill(i) || i.kind === 'taxi' || i.kind === 'stay') ? h('div', {class:'pills'}, bookedPill(i), payPill(i),
-      i.kind === 'taxi' || i.kind === 'stay' ? h('button', {class:'pill neutral', onclick:() => taxiScreen(/→\s*flyplass/i.test(i.title || '') ? 'airport' : 'home')}, h('span', {svg:ICONS.taxi, style:'display:inline-flex'}), 'Vis taxisjåføren') : null) : null,
+    (bookedPill(i) || payPill(i) || (inPoland() && (i.kind === 'taxi' || i.kind === 'stay'))) ? h('div', {class:'pills'}, bookedPill(i), payPill(i),
+      inPoland() && (i.kind === 'taxi' || i.kind === 'stay') ? h('button', {class:'pill neutral', onclick:() => taxiScreen(/→\s*flyplass/i.test(i.title || '') ? 'airport' : 'home')}, h('span', {svg:ICONS.taxi, style:'display:inline-flex'}), 'Vis taxisjåføren') : null) : null,
     (atts.length || S.assets) ? h('div', {class:'files'},
       atts.map(fileChip),
       S.assets && S.canWrite ? h('label', {class:'attach'}, h('span', {svg:ICONS.clip, style:'display:inline-flex'}), atts.length ? 'Legg ved mer' : 'Legg ved kvittering', input) : null
@@ -774,89 +747,19 @@ function itemCard(i){
 /* ---------- samlet reisevei ---------- */
 const TRAVEL = ['car', 'parking', 'flight', 'taxi'];
 // Slår sammen transport som kommer etter hverandre på en dag til én blokk (minst to ledd)
-function groupTravel(entries){
-  const out = []; let run = [];
-  const flush = () => { if (run.length >= 2) out.push({type:'travel', items:run.map(e => e.x)}); else out.push(...run); run = []; };
-  for (const e of entries){
-    if (e.type === 'item' && TRAVEL.includes(e.x.kind)) run.push(e); else { flush(); out.push(e); }
-  }
-  flush();
-  return out;
-}
-function minutesOf(t){ const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
-function durText(min){ if (min < 60) return min + ' min'; const hh = Math.floor(min / 60), mm = min % 60; return hh + ' t' + (mm ? ' ' + mm + ' min' : ''); }
-function travelBlock(items){
-  const first = items.find(i => i.time), last = items.slice().reverse().find(i => i.time);
-  const span = first && last && first !== last ? first.time + '–' + last.time : first ? 'fra ' + first.time : '';
-  const rows = [];
-  items.forEach((i, k) => {
-    if (k > 0){
-      const a = minutesOf(items[k - 1].time), b = minutesOf(i.time);
-      const gap = a != null && b != null && b > a ? durText(b - a) : '';
-      rows.push(h('div', {class:'tv-gap', 'aria-hidden': gap ? null : 'true'}, h('span', {class:'tv-dash'}), gap ? h('span', {class:'tv-gaptext'}, gap + ' senere') : null));
-    }
-    const kind = i.kind || 'other';
-    const status = i.booked === 'no' ? ['todo', 'Må bookes'] : i.pay === 'unpaid' ? ['todo', 'Ikke betalt'] : i.pay === 'unknown' ? ['unknown', 'Betalt?'] : null;
-    const atts = (i.attachments || []).length;
-    const firstLine = String(i.details || '').split('\n')[0];
-    rows.push(h('button', {class:'tv-row', type:'button', onclick:() => S.canWrite ? itemSheet(i) : null, 'aria-label': (i.time ? i.time + ', ' : '') + (i.title || '') + (S.canWrite ? '. Trykk for å endre' : '')},
-      h('span', {class:'tv-time'}, i.time || ''),
-      h('span', {class:'tv-node tile ' + kind, svg: ICONS[kind] || ICONS.other, 'aria-hidden':'true'}),
-      h('span', {class:'tv-body'},
-        h('b', null, i.title || KIND_LABEL[kind]),
-        firstLine ? h('small', null, firstLine) : null,
-        (status || atts || i.ref) ? h('span', {class:'tv-meta'},
-          status ? h('span', {class:'pill ' + status[0]}, h('span', {class:'dot'}), status[1]) : null,
-          i.ref ? h('span', {class:'tv-ref'}, i.ref) : null,
-          atts ? h('span', {class:'tv-att'}, h('span', {svg:ICONS.clip, style:'display:inline-flex'}), atts) : null) : null)
-    ));
-  });
-  return h('section', {class:'travel', 'aria-label':'Reisevei'},
-    h('div', {class:'tv-head'}, h('span', null, 'Reisevei'), span ? h('span', {class:'muted'}, span) : null),
-    rows);
-}
 
-function plannedIdeaCard(i){
-  const img = ideaImage(i);
-  const [cname, c] = catOf(i.category);
-  // To trykk for å flytte ut: første trykk spør, andre flytter. Går tilbake etter noen sekunder.
-  let armed = false, timer = null;
-  const back = S.canWrite ? h('button', {class:'moveback', type:'button', onclick: async e => {
-    e.stopPropagation();
-    if (!armed){
-      armed = true; back.classList.add('armed'); back.textContent = 'Sikker? Trykk igjen for å flytte ut';
-      timer = setTimeout(() => { armed = false; back.classList.remove('armed'); back.textContent = 'Flytt tilbake til idéer'; }, 3500);
-      return;
-    }
-    clearTimeout(timer); back.disabled = true; await moveIdea(i, null); toast('«' + (i.title || 'Idéen') + '» er flyttet tilbake til idéer');
-  }}, 'Flytt tilbake til idéer') : null;
-  return h('article', {class:'card planned', style:catStyle(c)},
-    img ? h('div', {class:'planned-img'}, h('img', {src:img.src, alt:'', loading:'lazy', referrerpolicy:'no-referrer', onerror: e => e.target.closest('.planned-img').remove()})) : null,
-    h('div', {class:'body-col'},
-      h('div', {class:'kicker'}, i.time ? h('span', {class:'time'}, i.time) : null, h('span', {class:'catdot', style:catStyle(c)}, cname)),
-      h('h3', null, i.title || 'Idé'),
-      i.note ? h('p', {class:'details'}, i.note) : null,
-      safeUrl(i.link) ? h('div', {class:'meta'}, h('a', {href:safeUrl(i.link), target:'_blank', rel:'noopener', style:'color:var(--ink)'}, 'Åpne lenke')) : null
-    ),
-    S.canWrite ? h('button', {class:'iconbtn edit', onclick:() => ideaSheet(i)}, 'Endre') : h('span'),
-    back
-  );
-}
 
 /* ---------- board ---------- */
 function safeUrl(u){ if (!u) return null; try { const x = new URL(u.includes('://') ? u : 'https://' + u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch(e){ return null; } }
 
-function heartBtn(i){
-  const who = heartsOf(i); const mine = S.me && who.includes(S.me);
-  return h('div', {class:'hearts'},
-    h('button', {class:'heart', 'aria-pressed': String(!!mine), disabled: !S.canWrite || !S.me,
-      'aria-label': (mine ? 'Fjern hjertet ditt' : 'Gi hjerte') + ' (' + who.length + ' av ' + groupSize() + ')',
-      onclick:() => { if (!S.me) return toast('Logg inn for å gi hjerter.'); write('ideas/' + i.id, () => S.db.doc('ideas/' + i.id).update({hearts:{[S.me]: !mine}})); }},
-      h('span', {svg:ICONS.heart, style:'display:inline-flex'}), who.length + '/' + groupSize()),
-    who.length ? h('div', {class:'faces'}, who.slice(0,5).map(id => face(id, true))) : null
-  );
-}
 
+function detailHeart(i){
+  const who = heartsOf(i), mine = !!(S.me && who.includes(S.me));
+  return h('div', {class:'hearts'},
+    h('button', {type:'button', class:'heart', 'aria-pressed': String(mine), disabled: !S.canWrite || !S.me, onclick:() => write('ideas/' + i.id, () => S.db.doc('ideas/' + i.id).update({hearts:{[S.me]: !mine}}))},
+      h('span', {svg:ICONS.heart, style:'display:inline-flex'}), mine ? 'Du vil' : 'Jeg vil'),
+    who.length ? h('span', {class:'faces'}, who.slice(0, 6).map(id => face(id, true))) : null, h('span', {class:'muted'}, who.length + ' av ' + groupSize()));
+}
 async function moveIdea(i, day){
   await write('ideas/' + i.id, () => S.db.doc('ideas/' + i.id).update({day: day || null}));
   if (day) toast('Lagt til ' + dayLabel(day).toLowerCase());
@@ -883,18 +786,18 @@ function folderRow(folders){
   const chip = (id, label, sub) => h('button', {class:'folder-chip', 'aria-pressed': String((S.folder || null) === id), onclick:() => { S.folder = id; mapFitted = false; render(); }},
     label, h('small', null, sub || count(id)));
   if (!folders.length && !S.canWrite) return null;
-  return h('div', {class:'folder-row', role:'group', 'aria-label':'Steder'},
-    chip(null, folders.length ? 'Alle' : 'Alle idéer'),
+  return h('div', {class:'folder-row', role:'group', 'aria-label':'Områder'},
+    chip(null, folders.length ? 'Alle' : 'Alle'),
     folders.map(f => chip(f.id, f.name, folderRange(f))),
-    S.canWrite ? h('button', {class:'folder-chip add', 'aria-label': folders.length ? 'Legg til eller endre steder' : 'Legg til sted', title:'Steder på turen', onclick:() => foldersSheet()},
-      h('span', {svg:ICONS.plus || '', style:'display:inline-flex'}), folders.length ? null : 'Sted') : null);
+    S.canWrite ? h('button', {class:'folder-chip add', 'aria-label': folders.length ? 'Legg til eller endre områder' : 'Legg til sted', title:'Områder på turen', onclick:() => foldersSheet()},
+      h('span', {svg:ICONS.plus || '', style:'display:inline-flex'}), null) : null);
 }
 function foldersSheet(){
   let list = tripFolders().map(f => ({...f}));
   const body = h('div', {class:'form'});
   const draw = () => {
     body.replaceChildren(
-      h('p', {class:'muted', style:'margin:0'}, 'Skal dere flere steder på turen? Lag et sted for hver by eller område. Med datoer vises stedet i planen, og idéene foreslås bare for de dagene.'),
+      h('p', {class:'muted', style:'margin:0'}, 'Skal dere til flere byer? Lag et område for hver. Med datoer vises området i planen, og stedene foreslås bare for de dagene.'),
       list.length ? h('div', {class:'stack'}, list.map((f, k) => {
         const inp = h('input', {class:'input', value:f.name, maxlength:'30', 'aria-label':'Navn på sted', oninput: e => { list[k].name = e.target.value; }});
         const t = S.trip || {};
@@ -908,94 +811,52 @@ function foldersSheet(){
           h('div', {class:'row2'}, h('label', {class:'leg-date'}, h('span', null, 'Fra'), dIn('start', 'Fra')), h('label', {class:'leg-date'}, h('span', null, 'Til'), dIn('end', 'Til'))));
       })) : null,
       (() => {
-        const inp = h('input', {class:'input', placeholder:'Nytt sted, f.eks. Warszawa', maxlength:'30', 'aria-label':'Nytt sted'});
+        const inp = h('input', {class:'input', placeholder:'Nytt område, f.eks. Malmö', maxlength:'30', 'aria-label':'Nytt sted'});
         const add = () => { const v = inp.value.trim(); if (!v) return inp.focus(); list.push({id:'f' + Date.now().toString(36), name:v}); draw(); setTimeout(() => { const n = body.querySelector('input[aria-label="Nytt sted"]'); if (n) n.focus(); }, 30); };
         inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); add(); } });
         return h('div', {class:'quickadd'}, inp, h('button', {class:'btn dark', type:'button', onclick:add}, 'Legg til'));
       })(),
-      h('p', {class:'muted', style:'margin:0;font-size:13px'}, 'Fjerner du et sted, blir idéene liggende under «Alle».'),
+      h('p', {class:'muted', style:'margin:0;font-size:13px'}, 'Fjerner du et område, blir stedene liggende under «Alle».'),
       h('div', {class:'actions'}, h('span'), h('button', {class:'btn primary', type:'button', onclick: async () => {
         const bad = list.find(f => isoDate(f.start) && isoDate(f.end) && f.end < f.start);
         if (bad){ toast('«Til» må være etter «Fra» for ' + (bad.name || 'stedet') + '.'); return; }
         const clean = list.map(f => ({id:f.id, name:String(f.name || '').trim(), start: isoDate(f.start) ? f.start : '', end: isoDate(f.end) ? f.end : ''})).filter(f => f.name);
-        if (await saveFolders(clean)){ sheet.close(); toast('Stedene er lagret'); }
+        if (await saveFolders(clean)){ sheet.close(); toast('Områdene er lagret'); }
       }}, 'Lagre'))
     );
   };
   draw();
-  openSheet(h('h2', null, 'Steder på turen'), body);
+  openSheet(h('h2', null, 'Områder på turen'), body);
 }
 
 function boardView(){
   const days = tripDays();
   const planned = i => isoDate(i.day) && days.includes(i.day);
-  let list = S.ideas.slice();
-  if (S.filter === 'open') list = list.filter(i => !planned(i));
-  if (S.filter === 'planned') list = list.filter(planned);
   const folders = tripFolders();
   if (S.folder && !folders.some(f => f.id === S.folder)) S.folder = null;
-  if (S.folder) list = list.filter(i => i.folder === S.folder);
+  const inFolder = S.ideas.filter(i => !S.folder || i.folder === S.folder);
+  let list = inFolder.slice();
+  if (S.filter === 'open') list = list.filter(i => !planned(i));
+  if (S.filter === 'planned') list = list.filter(planned);
   const when = i => planned(i) ? i.day + ' ' + (i.time || '99:99') : '';
   list.sort((a, b) => S.filter === 'planned'
     ? (when(a) < when(b) ? -1 : when(a) > when(b) ? 1 : 0)
-    : ((a.createdAt || 0) - (b.createdAt || 0)));
-
-
-  const inFolder = S.ideas.filter(i => !S.folder || i.folder === S.folder);
-  const nOpen = inFolder.filter(i => !planned(i)).length, nPlanned = inFolder.length - nOpen;
-  const seg = (id, label, n) => h('button', {'aria-pressed': String(S.filter === id), onclick:() => { S.filter = id; render(); }}, label, n != null ? h('small', null, ' ' + n) : null);
-
-  const grid = list.length ? h('div', {class:'masonry'}, list.map(ideaCard)) : h('div', {class:'empty'},
-    h('h3', null, S.ideas.length ? 'Ingen idéer her' : 'Tavla er tom'),
-    h('p', null, S.folder ? 'Ingen idéer for ' + folderName(S.folder) + ' ennå. Trykk + for å feste den første.' : S.ideas.length ? 'Prøv et annet filter.' : 'Trykk + for å feste det første forslaget, for eksempel en kafé eller en dagstur.'));
-
+    : heartsOf(b).length - heartsOf(a).length || (a.createdAt || 0) - (b.createdAt || 0));
+  const seg = (id, label) => h('button', {type:'button', class:'fchip', 'aria-pressed': String(S.filter === id), onclick:() => { S.filter = id; render(); }}, label);
   const isMap = S.boardMode === 'kart';
-  const toolbar = h('div', {class:'boardtools'},
-    folderRow(folders),
-    h('div', {class:'boardrow'},
-      h('div', {class:'seg', role:'group', 'aria-label':'Filter'}, seg('all','Alle'), seg('open','Ikke planlagt', nOpen), seg('planned','Planlagt', nPlanned)),
-      h('button', {class:'viewtoggle', 'aria-pressed': String(isMap), 'aria-label': isMap ? 'Vis tavla' : 'Vis kart', title: isMap ? 'Tavle' : 'Kart',
-        onclick:() => { S.boardMode = isMap ? 'tavle' : 'kart'; render(); }}, h('span', {svg: isMap ? ICONS.grid : ICONS.map, style:'display:inline-flex'}))));
-  requestAnimationFrame(() => { const tabs = document.querySelector('.tabs'); if (tabs) toolbar.style.top = (tabs.getBoundingClientRect().height + 14) + 'px'; });
-  const sel = S.folder ? folders.find(f => f.id === S.folder) : null;
-  const leg = sel ? legCard(sel, inFolder.length) : null;
-  if (isMap) return [toolbar, leg, ...mapView(list)];
-  return [toolbar, leg, grid];
+  const out = [
+    S.canWrite ? h('button', {type:'button', class:'searchadd', onclick:() => ideaSheet(null)}, h('span', {svg:ICONS.search, 'aria-hidden':'true'}), h('span', null, 'Søk sted eller lim inn lenke'), h('i', {svg:ICONS.plus, 'aria-hidden':'true'})) : null,
+    folders.length ? folderRow(folders) : null,
+    h('div', {class:'filterrow'}, h('div', {role:'group', 'aria-label':'Filter'}, seg('all','Alle'), seg('open','Uten dag'), seg('planned','Planlagt')),
+      h('button', {type:'button', class:'linkbtn', onclick:() => { S.boardMode = isMap ? 'tavle' : 'kart'; render(); }}, isMap ? 'Vis liste' : 'Vis kart'))
+  ];
+  if (isMap) return [...out, ...mapView(list)];
+  if (!list.length) return [...out, h('div', {class:'empty'}, h('h3', null, S.ideas.length ? 'Ingen steder her' : 'Ingen steder ennå'),
+    h('p', null, S.ideas.length ? 'Prøv et annet filter.' : 'Søk opp en restaurant, en kafé eller noe dere vil se. Gjengen gir hjerte til favorittene sine.'))];
+  return [...out, h('div', {class:'placelist'}, list.map(ideaCard))];
 }
 
 // Kort for valgt sted: bilde, datoer og antall idéer
-function legCard(f, n){
-  const w = wikiImage(f.wiki || ('en:' + f.name));
-  const days = folderDays(f);
-  const bits = [folderRange(f) ? folderRange(f) + ' ' + MONL[D(f.start).getUTCMonth()] : 'Ingen datoer', n + (n === 1 ? ' idé' : ' idéer')];
-  if (days.length) bits.push(days.length + (days.length === 1 ? ' dag' : ' dager'));
-  return h('div', {class:'legcard'},
-    h('span', {class:'legcard-img'}, w ? h('img', {src:w.src, alt:'', referrerpolicy:'no-referrer', onerror: e => e.target.remove()}) : null),
-    h('div', null, h('b', null, f.name), h('span', null, bits.join(' · '))),
-    S.canWrite && !days.length ? h('button', {class:'linkbtn', style:'margin-left:auto;font-size:13px', onclick:() => foldersSheet()}, 'Legg til datoer') : null);
-}
-// Skuff med dager som glir opp nederst mens man drar et kort
-let dragTray = null;
-function showDragTray(i){
-  hideDragTray();
-  if (!S.canWrite) return;
-  const days = daysFor(i);
-  if (!days.length) return;
-  const f = tripFolders().find(x => x.id === i.folder);
-  dragTray = h('div', {class:'dragtray', role:'region', 'aria-label':'Slipp på en dag'},
-    h('p', null, folderDays(f).length ? 'Slipp på en dag i ' + f.name : 'Slipp på en dag'),
-    h('div', {class:'dragtray-days'}, days.map(d => dropZone(d, dayLabel(d, true))), i.day ? dropZone(null, 'Tilbake til tavla') : null));
-  document.body.append(dragTray);
-  requestAnimationFrame(() => dragTray && dragTray.classList.add('open'));
-}
-function hideDragTray(){ if (dragTray){ const t = dragTray; dragTray = null; t.classList.remove('open'); setTimeout(() => t.remove(), 220); } }
-function dropZone(day, label){
-  const el = h('button', {class:'drop', onclick:() => toast('Dra et idékort hit, eller velg dag på kortet.')}, label);
-  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
-  el.addEventListener('dragleave', () => el.classList.remove('over'));
-  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); hideDragTray(); const id = e.dataTransfer.getData('text/plain'); const i = S.ideas.find(x => x.id === id); if (i) moveIdea(i, day); });
-  return el;
-}
 
 
 /* ---------- bilder: opplastet > bildelenke > Wikipedia ---------- */
@@ -1033,43 +894,23 @@ function ideaImage(i){
   return w ? {src:w.src, credit:'Wikipedia', page:w.page} : null;
 }
 
-function hashNum(id){ let x = 7; for (const c of String(id)) x = (x*33 + c.charCodeAt(0)) >>> 0; return x; }
 
 function ideaCard(i){
-  const days = tripDays(); const allin = isAllIn(i);
-  const planned = isoDate(i.day) && days.includes(i.day);
-  const [cname, c] = catOf(i.category);
-  const who = heartsOf(i); const mine = S.me && who.includes(S.me);
-  const heights = [190, 240, 160, 280, 210];
-  const img = ideaImage(i);
-  const media = img
-    ? h('img', {src:img.src, alt:'', loading:'lazy', referrerpolicy:'no-referrer', onerror: e => { e.target.style.display = 'none'; }})
-    : h('div', {class:'art', style:catStyle(c) + 'background:var(--c-bg);min-height:' + heights[hashNum(i.id) % heights.length] + 'px'},
-        h('span', {svg: ICONS[c.icon] || ICONS.other, style:'display:inline-flex;justify-content:flex-end;width:100%'}),
-        h('b', null, i.title || 'Idé'));
-  const el = h('div', {class:'pin' + (S.flash.has(i.id) ? ' flash' : ''), role:'button', tabindex:'0', draggable: S.canWrite ? 'true' : null, onclick:() => ideaDetail(i.id),
-      onkeydown: e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget){ e.preventDefault(); ideaDetail(i.id); } },
-      'aria-label': (i.title || 'Idé') + ', ' + cname + ', ' + who.length + ' hjerter'},
-    h('span', {class:'ph', style:catStyle(c)},
-      media,
-      h('span', {class:'tag'}, cname),
-      allin ? h('span', {class:'allin'}, 'Alle er med!') : null
-    ),
-    h('span', {class:'cap'},
-      h('h3', null, i.title || 'Idé'),
-      !S.folder && i.folder && folderName(i.folder) ? h('span', {class:'pin-folder'}, folderName(i.folder)) : null,
-      h('span', null, planned ? 'Planlagt ' + dayLabel(i.day, true).toLowerCase() + (i.time ? ' kl. ' + i.time : '') : (i.addedBy ? 'Festet av ' + nameOf(i.addedBy) : 'Forslag fra Claude'))
-    )
-  );
-  el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', i.id); e.dataTransfer.effectAllowed = 'move'; el.classList.add('dragging'); setTimeout(() => showDragTray(i), 0); });
-  el.addEventListener('dragend', () => { el.classList.remove('dragging'); hideDragTray(); });
-  return el;
+  const planned = isoDate(i.day) && tripDays().includes(i.day);
+  const who = heartsOf(i), mine = !!(S.me && who.includes(S.me));
+  const area = !S.folder && i.folder ? folderName(i.folder) : '';
+  return h('article', {class:'place' + (S.flash.has(i.id) ? ' flash' : '')},
+    h('button', {type:'button', class:'place-main', onclick:() => ideaDetail(i.id)}, ideaThumb(i, 'big'),
+      h('span', {class:'row-txt'}, h('b', null, i.title || 'Sted'), h('small', null, [catOf(i.category)[0], area].filter(Boolean).join(', ')),
+        planned ? h('span', {class:'daytag'}, dayLabel(i.day, true) + (i.time ? ' ' + i.time : '')) : S.canWrite ? h('span', {class:'pickday'}, 'Velg dag') : null)),
+    h('button', {type:'button', class:'heart', 'aria-pressed': String(mine), disabled: !S.canWrite || !S.me,
+      'aria-label': (mine ? 'Fjern hjertet ditt fra ' : 'Gi hjerte til ') + (i.title || 'stedet') + ', ' + who.length + ' av ' + groupSize(),
+      onclick:() => write('ideas/' + i.id, () => S.db.doc('ideas/' + i.id).update({hearts:{[S.me]: !mine}}))}, h('span', {svg:ICONS.heart, style:'display:inline-flex'}), who.length));
 }
 
 let detailId = null;
 function ideaDetail(id){
   const i = S.ideas.find(x => x.id === id); if (!i){ if (sheet.open && detailId) sheet.close(); return; }
-  detailId = id;
   const days = tripDays(); const [cname, c] = catOf(i.category);
   const planned = isoDate(i.day) && days.includes(i.day);
   const url = safeUrl(i.link);
@@ -1081,22 +922,23 @@ function ideaDetail(id){
       : h('div', {class:'art', style:'background:var(--c-bg)'}, h('span', {svg: ICONS[c.icon] || ICONS.other, style:'display:inline-flex'}))); })(),
     h('div', {style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px'},
       h('span', {class:'cat-chip', style:catStyle(c)}, cname), isAllIn(i) ? h('span', {class:'allin-badge'}, 'Alle er med!') : null),
-    h('h2', null, i.title || 'Idé'),
+    h('h2', null, i.title || 'Sted'),
     i.note ? h('p', {class:'details', style:'font-size:16px;margin:0 0 10px'}, i.note) : h('p', {class:'muted', style:'margin:0 0 10px'}, 'Ingen beskrivelse ennå.'),
     url ? h('p', {style:'margin:0 0 6px'}, h('a', {href:url, target:'_blank', rel:'noopener', style:'color:var(--ink);font-weight:600'}, 'Åpne ' + new URL(url).hostname.replace(/^www\./,'') + ' ↗')) : null,
     hasPos(i) ? h('p', {style:'margin:0 0 6px'}, h('a', {href:'https://www.google.com/maps/search/?api=1&query=' + i.lat + ',' + i.lng, target:'_blank', rel:'noopener', style:'color:var(--ink);font-weight:600'}, 'Veibeskrivelse' + (i.place ? ' til ' + i.place : '') + ' ↗')) : null,
     h('div', {class:'section-label'}, 'Hvem vil?'),
-    heartBtn(i),
-    h('div', {class:'section-label'}, planned ? 'Planlagt ' + dayLabel(i.day).toLowerCase() : 'Flytt inn på en dag'),
+    detailHeart(i),
+    h('div', {class:'section-label'}, planned ? 'Planlagt ' + dayLabel(i.day).toLowerCase() : 'Velg dag'),
     days.length ? h('div', {class:'daychips', role:'group', 'aria-label':'Velg dag'},
       [...new Set([...daysFor(i), ...(planned ? [i.day] : [])])].sort().map(d => h('button', {'aria-pressed': String(i.day === d), disabled: !S.canWrite, onclick:() => moveIdea(i, i.day === d ? null : d)}, dayLabel(d, true))),
-      planned && S.canWrite ? h('button', {onclick:() => moveIdea(i, null)}, 'Tilbake til tavla') : null
+      planned && S.canWrite ? h('button', {onclick:() => moveIdea(i, null)}, 'Ingen dag') : null
     ) : h('p', {class:'muted'}, 'Legg inn datoer for turen først.'),
     planned ? h('div', {class:'field', style:'margin-top:12px'}, h('label', {for:'d-time'}, 'Klokkeslett (valgfritt)'), time) : null,
     h('div', {class:'actions', style:'margin-top:22px'},
-      h('span', {class:'muted', style:'font-size:13px'}, i.addedBy ? 'Festet av ' + nameOf(i.addedBy) : 'Forslag fra Claude'),
+      h('span', {class:'muted', style:'font-size:13px'}, i.addedBy ? 'Lagt til av ' + nameOf(i.addedBy) : 'Forslag fra Claude'),
       S.canWrite ? h('button', {class:'btn ghost', onclick:() => ideaSheet(i)}, 'Endre') : null)
   );
+  detailId = id;
 }
 sheet.addEventListener('close', () => { detailId = null; });
 
@@ -1119,7 +961,7 @@ function walkMin(a, b){
   return Math.max(1, Math.round(Math.hypot(dx, dy) * 1.3 / 80));
 }
 function mapView(list){
-  if (!mapEl){ mapEl = h('div', {class:'mapbox', role:'region', 'aria-label':'Kart over idéene'}); }
+  if (!mapEl){ mapEl = h('div', {class:'mapbox', role:'region', 'aria-label':'Kart over stedene'}); }
   const days = tripDays();
   if (S.mapDay && !days.includes(S.mapDay)) S.mapDay = null;
   const dayIdeas = S.mapDay ? S.ideas.filter(i => i.day === S.mapDay && hasPos(i)).sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : 1) : null;
@@ -1144,7 +986,7 @@ function mapView(list){
       L.control.zoom({position:'topright'}).addTo(map);
       mapLayers = {lines:L.layerGroup().addTo(map), marks:L.layerGroup().addTo(map)};
       markerLayer = mapLayers.marks;
-      map.setView([54.349, 18.653], 14);
+      map.setView([54.349, 18.653], 14); nearTrip().then(p => { if (p && !mapFitted) map.setView([p.lat, p.lng], 12); });
       const labels = () => mapEl.classList.toggle('show-labels', map.getZoom() >= 16 || !!S.mapDay);
       map.on('zoomend', labels); labels();
       map.on('click', async e => {
@@ -1185,7 +1027,7 @@ function mapView(list){
     // Dagsrute: fra der dere bor, gjennom dagens idéer i tidsrekkefølge
     if (dayIdeas && dayIdeas.length){
       const route = [...(home ? [home] : []), ...dayIdeas.map(i => [Number(i.lat), Number(i.lng)])];
-      L.polyline(route, {color: getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#0e0f0c', weight:4, opacity:.9, lineJoin:'round'}).addTo(mapLayers.lines);
+      L.polyline(route, {color: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#c23f66', weight:4, opacity:.9, lineJoin:'round'}).addTo(mapLayers.lines);
       for (let k = 1; k < route.length; k++){
         const a = route[k - 1], b = route[k];
         if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.003) continue;
@@ -1204,7 +1046,7 @@ function mapView(list){
       dayBtn(null, 'Alle'), days.map(d => dayBtn(d, dayLabel(d, true)))) : null,
     h('div', {class:'mapwrap'}, mapEl,
       dayIdeas ? h('div', {class:'map-sheet'}, h('b', null, dayLabel(S.mapDay)),
-        h('span', {class:'muted'}, dayIdeas.length ? dayIdeas.length + (dayIdeas.length === 1 ? ' stopp' : ' stopp') + ' · gangtid er omtrentlig' : 'Ingen planlagte idéer med sted denne dagen')) : null),
+        h('span', {class:'muted'}, dayIdeas.length ? dayIdeas.length + (dayIdeas.length === 1 ? ' stopp' : ' stopp') + ' · gangtid er omtrentlig' : 'Ingenting på kartet denne dagen')) : null),
     h('div', {class:'maptools'},
       homeStay ? h('button', {class:'pill neutral', onclick:() => { if (map) map.setView([Number(homeStay.lat), Number(homeStay.lng)], 16); }}, h('span', {svg:ICONS.stay, style:'display:inline-flex'}), 'Vis hvor dere bor')
         : (() => { const st = S.items.find(i => i.kind === 'stay'); return st && S.canWrite
@@ -1212,7 +1054,7 @@ function mapView(list){
             : h('span', {class:'muted', style:'font-size:14px'}, 'Legg inn adressen på overnattingen i planen, så vises den på kartet.'); })(),
       h('button', {class:'pill neutral', onclick:() => { mapFitted = false; render(); }}, 'Vis alle'),
       homeStay && S.canWrite ? h('button', {class:'pill neutral', onclick:() => { placing = homeStay.id; mapEl.classList.add('placing'); render(); toast('Trykk på kartet der dere bor'); }}, placing ? 'Trykk på kartet …' : 'Flytt hjem-nålen') : null),
-    missing.length ? h('div', {class:'notice'}, h('span', null, 'Uten sted: ' + missing.map(i => i.title).join(', ') + '.'), h('span', {class:'muted'}, 'Legg inn adresse på idéen for å få den på kartet.')) : null];
+    missing.length ? h('div', {class:'notice'}, h('span', null, 'Ikke på kartet: ' + missing.map(i => i.title).join(', ') + '.'), h('span', {class:'muted'}, 'Legg inn adresse for å få dem på kartet.')) : null];
 }
 
 const stayTried = new Set();
@@ -1253,10 +1095,12 @@ async function geocode(q){
 /* ---------- været (Open-Meteo, gratis og uten nøkkel) ---------- */
 const WX = {byDate:{}, loaded:false, loading:false};
 function loadWeather(){
-  if (WX.loaded || WX.loading) return; WX.loading = true;
-  const st = S.items.find(i => i.kind === 'stay' && i.lat != null && i.lat !== '' && Number.isFinite(Number(i.lat)));
-  const lat = st ? Number(st.lat) : 54.352, lng = st ? Number(st.lng) : 18.6466;
-  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lng + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FWarsaw&forecast_days=16')
+  if (WX.loaded || WX.loading) return;
+  const st = S.items.find(i => i.kind === 'stay' && hasPos(i)) || S.ideas.find(hasPos);
+  if (!st) return;
+  WX.loading = true;
+  const lat = Number(st.lat), lng = Number(st.lng);
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lng + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=16')
     .then(r => r.ok ? r.json() : null)
     .then(j => {
       const d = j && j.daily; if (!d) return;
@@ -1281,7 +1125,7 @@ function wxKind(code){
 function weatherLine(day){
   loadWeather();
   const w = WX.byDate[day];
-  if (!w) return WX.loaded ? h('div', {class:'wx muted'}, 'Værmeldingen kommer ca. to uker før') : null;
+  if (!w) return null;
   const [k, label] = wxKind(w.code);
   return h('div', {class:'wx', title:label},
     h('span', {class:'wx-ic', svg:WX_ICONS[k]}),
@@ -1291,6 +1135,8 @@ function weatherLine(day){
 }
 
 /* ---------- vis taxisjåføren ---------- */
+// Teksten til sjåføren er på polsk, så knappen vises bare på turer i Polen
+const inPoland = () => PLACE_TIPS[0].match.test([(S.trip && S.trip.title) || '', ...S.items.map(i => (i.title || '') + ' ' + (i.place || ''))].join(' '));
 const AIRPORT = {name:'Port Lotniczy Gdańsk im. Lecha Wałęsy', address:'ul. Juliusza Słowackiego 200, 80-298 Gdańsk', code:'GDN'};
 function taxiScreen(start){
   const st = S.items.find(i => i.kind === 'stay');
@@ -1320,7 +1166,7 @@ function taxiScreen(start){
 }
 
 /* ---------- huskeliste ---------- */
-const PERSONAL_SUGGESTIONS = ['Pass eller nasjonalt ID-kort', 'Bankkort', 'Litt złoty i kontanter', 'Ryanair-appen med boardingkort', 'Europeisk helsetrygdkort', 'Mobillader', 'Toalettsaker under 100 ml', 'Varm jakke og paraply', 'Gode sko'];
+const PERSONAL_SUGGESTIONS = ['Pass eller nasjonalt ID-kort', 'Bankkort', 'Litt kontanter', 'Boardingkort', 'Europeisk helsetrygdkort', 'Mobillader', 'Toalettsaker under 100 ml', 'Varm jakke og paraply', 'Gode sko'];
 const SHARED_SUGGESTIONS = ['Hårføner', 'Rettetang', 'Powerbank', 'Kortstokk eller spill', 'Høyttaler'];
 function myList(){ return (S.me && S.personal[S.me] && S.personal[S.me].items) || []; }
 function packLeft(){ return myList().filter(x => !x.done).length; }
@@ -1382,26 +1228,15 @@ function packView(){
   ];
 }
 
-async function addIdea(data){
-  const ref = S.db.collection('ideas').doc();
+async function addIdea(data, tid){
+  const col = tid && tid !== S.tripId ? S.rdb.collection('trips/' + tid + '/ideas') : S.db.collection('ideas');
+  const ref = col.doc();
   const ok = await write('ideas/' + ref.id, () => ref.set({title:'', note:'', link:'', category:'', day:null, time:'', hearts: S.me ? {[S.me]: true} : {}, addedBy: S.me || null, createdAt: Date.now(), ...data}));
-  if (ok) toast('Festet på tavla');
+  if (ok) toast(data.day ? '«' + data.title + '» er lagt til ' + dayLabel(data.day).toLowerCase() : '«' + data.title + '» er lagt til i Steder');
+  return ok;
 }
 
 /* ---------- papers ---------- */
-function papersView(){
-  const withFiles = S.items.filter(i => (i.attachments || []).length).sort((a,b) => sortKey({...a, time:(a.date||'') + (a.time||'')}) < sortKey({...b, time:(b.date||'') + (b.time||'')}) ? -1 : 1);
-  if (!withFiles.length) return [h('div', {class:'empty'}, h('h3', null, 'Ingen papirer ennå'), h('p', null, 'Trykk «Legg ved kvittering» på en booking i planen for å laste opp boardingkort, kvitteringer eller bookingbekreftelser (bilde eller PDF).'))];
-  return withFiles.map(i => h('section', {class:'paper-group'},
-    h('h3', null, i.title, h('span', {class:'muted', style:'font-weight:500'}, isoDate(i.date) ? ' · ' + dayLabel(i.date, true) : '')),
-    h('div', {class:'thumbs'}, i.attachments.map(a => {
-      const src = blobUrl(a.id); const img = /^image\//.test(a.type || '');
-      return img
-        ? h('button', {class:'thumb', onclick:() => lightbox(a)}, h('img', {src, alt:a.name || 'Bilde', loading:'lazy'}), h('span', {class:'lbl'}, a.name || 'Bilde'))
-        : h('a', {class:'thumb', href:src, target:'_blank', rel:'noopener'}, h('span', {class:'pdf'}, 'PDF'), h('span', {class:'lbl'}, a.name || 'Fil'));
-    }))
-  ));
-}
 
 async function attach(item, files){
   if (!S.assets){ toast('Bare redaktører kan laste opp filer.'); return; }
@@ -1429,6 +1264,7 @@ async function attach(item, files){
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 document.getElementById('sheetClose').addEventListener('click', () => sheet.close());
 function openSheet(...kids){
+  sheet.className = 'sheet'; detailId = null; itemDetailId = null;
   sheetBody.replaceChildren(...kids.flat(9).filter(k => k != null && k !== false));
   sheetBody.scrollTop = 0;
   if (!sheet.open) sheet.showModal();
@@ -1542,64 +1378,146 @@ function itemSheet(item, day){
   openSheet(h('h2', null, item ? 'Endre booking' : 'Ny booking'), form);
 }
 
-function ideaSheet(idea){
-  const i = idea || {};
-  const days = tripDays();
-  const title = h('input', {class:'input', value:i.title || '', placeholder:'F.eks. Middag i gamlebyen', maxlength:'120'});
-  const note = h('textarea', {class:'input', placeholder:'Hvorfor er dette gøy?', maxlength:'600'}, i.note || '');
-  const link = h('input', {class:'input', id:'i-link', value:i.link || '', placeholder:'https://', maxlength:'600', inputmode:'url'});
-  let catVal = catOf(i.category)[0];
-  const catRow = h('div', {class:'kinds', role:'group', 'aria-label':'Kategori'}, Object.entries(CATS).map(([k, c]) => h('button', {type:'button', 'aria-pressed': String(k === catVal), style: k === catVal ? '' : catStyle(c) + 'background:var(--c-bg);color:var(--c-ink)',
-    onclick: e => { catVal = k; catRow.querySelectorAll('button').forEach(b => { const on = b === e.currentTarget; b.setAttribute('aria-pressed', String(on)); const cc = CATS[b.textContent]; b.style.cssText = on ? '' : catStyle(cc) + 'background:var(--c-bg);color:var(--c-ink)'; }); }}, k)));
-  let photo = i.photo || null;
-  const photoUrl = h('input', {class:'input', value: i.photoUrl || (i.wiki ? 'https://' + i.wiki.split(':')[0] + '.wikipedia.org/wiki/' + i.wiki.slice(i.wiki.indexOf(':') + 1).replace(/ /g, '_') : ''), placeholder:'Lim inn bildeadresse eller Wikipedia-side', inputmode:'url', maxlength:'600'});
-  const prev = h('span');
-  const showPrev = () => prev.replaceChildren(photo ? h('img', {src:blobUrl(photo), alt:''}) : '');
-  showPrev();
+// Søk mens man skriver går mot Photon (OpenStreetMap-data), som tillater det. Treff nær turen kommer først.
+let tripPos = null, tripPosFor = null;
+async function nearTrip(){
+  const p = S.items.find(x => x.kind === 'stay' && hasPos(x)) || S.ideas.find(hasPos);
+  if (p) return {lat:Number(p.lat), lng:Number(p.lng)};
+  const t = S.trip && S.trip.title; if (!t) return null;
+  if (tripPosFor !== t){ tripPosFor = t; tripPos = await geocode(t); }
+  return tripPos;
+}
+const catFromOsm = (k, v) => /cafe|coffee|bakery|ice_cream/.test(v) ? 'Kafé' : /restaurant|fast_food|food_court|marketplace/.test(v) ? 'Mat' : /^(bar|pub|nightclub|biergarten)$/.test(v) ? 'Kveld' : /museum|gallery/.test(v) ? 'Museum' : k === 'shop' || v === 'mall' ? 'Shopping' : /theme_park|zoo|aquarium|water_park|beach/.test(v) ? 'Utflukt' : ['tourism','historic','leisure','natural','building'].includes(k) ? 'Se' : 'Annet';
+async function searchPlaces(q){
+  const p = await nearTrip();
+  const r = await fetch('https://photon.komoot.io/api/?limit=6&q=' + encodeURIComponent(q) + (p ? '&lat=' + p.lat + '&lon=' + p.lng : ''));
+  if (!r.ok) throw new Error('søk');
+  const j = await r.json(), seen = new Set();
+  return (j.features || []).map(f => {
+    const a = f.properties || {}, c = f.geometry && f.geometry.coordinates || [];
+    const street = [a.street, a.housenumber].filter(Boolean).join(' ');
+    return {title:a.name || street, place:[street || a.name, a.city || a.county].filter((x, k, l) => x && l.indexOf(x) === k).join(', '), sub:[street, a.district, a.city || a.county, a.country].filter((x, k, l) => x && x !== a.name && l.indexOf(x) === k).slice(0, 3).join(', '),
+      lat:c[1], lng:c[0], category:catFromOsm(a.osm_key, a.osm_value || ''), cc:String(a.countrycode || '').toLowerCase()};
+  }).filter(x => { const k = x.title + '|' + x.sub; if (!x.title || seen.has(k)) return false; seen.add(k); return true; });
+}
+// Bilde fra Wikipedia, bare når artikkelen ligger samme sted på kartet
+const WIKI_LANG = {dk:'da', se:'sv', pl:'pl', de:'de', fr:'fr', es:'es', it:'it', nl:'nl', fi:'fi', pt:'pt', cz:'cs', is:'is'};
+async function wikiNear(p){
+  for (const lang of [...new Set(['en', WIKI_LANG[p.cc], 'no'].filter(Boolean))]){
+    try {
+      const r = await fetch('https://' + lang + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(p.title.replace(/ /g, '_')));
+      if (!r.ok) continue;
+      const j = await r.json(), c = j.coordinates;
+      if (c && (j.thumbnail || j.originalimage) && Math.hypot((c.lat - p.lat) * 111, (c.lon - p.lng) * 65) < 2) return lang + ':' + j.title;
+    } catch(e){}
+  }
+  return '';
+}
+// idea: stedet som endres, eller null for nytt. opt.day: forvalgt dag. opt.share(data): del i chatten i stedet for å lagre.
+function ideaSheet(idea, opt){
+  opt = opt || {};
+  const i = idea || {}, days = opt.share ? [] : tripDays();
+  const inp = (attrs) => h('input', {class:'input', maxlength:'200', ...attrs});
+  const title = inp({value:i.title || '', placeholder:'Navn på stedet', maxlength:'120'});
+  const note = h('textarea', {class:'input', placeholder:'Noe gjengen bør vite?', maxlength:'600'}, i.note || '');
+  const link = inp({value:i.link || '', placeholder:'https://', maxlength:'600', inputmode:'url'});
+  const place = inp({value:i.place || '', placeholder:'Adresse'});
+  const time = inp({type:'time', value:i.time || ''});
+  const photoUrl = inp({value: i.photoUrl || (i.wiki ? 'https://' + i.wiki.split(':')[0] + '.wikipedia.org/wiki/' + i.wiki.slice(i.wiki.indexOf(':') + 1).replace(/ /g, '_') : ''), placeholder:'Bildeadresse eller Wikipedia-side', inputmode:'url', maxlength:'600'});
+  let pos = hasPos(i) ? {lat:Number(i.lat), lng:Number(i.lng), place:i.place || ''} : null;
+  let photo = i.photo || null, wiki = i.wiki || '', day = i.day || opt.day || null, catVal = idea ? catOf(i.category)[0] : 'Annet';
+  let folder = idea ? i.folder || '' : S.folder || '', busy = false;
+
+  /* valg som brikker */
+  const chips = (label, list, get, set) => { const row = h('div', {class:'chips', role:'group', 'aria-label':label});
+    const draw = () => row.replaceChildren(...list.map(([v, l]) => h('button', {type:'button', class:'chip', 'aria-pressed': String((get() || '') === v), onclick:() => { set(v); draw(); upd(); }}, l))); draw(); row.redraw = draw; return row; };
+  const dayRow = chips('Når', [['', 'Senere'], ...days.map(d => [d, days.length > 7 ? dayLabel(d, true) : cap(WD[D(d).getUTCDay()].slice(0, 3))])], () => day, v => { day = v || null; });
+  const catRow = chips('Hva slags', Object.keys(CATS).map(k => [k, k]), () => catVal, v => { catVal = v; });
+  const flds = opt.share ? [] : tripFolders();
+  const folderRowEl = flds.length ? chips('Område', [['', 'Ikke valgt'], ...flds.map(f => [f.id, f.name])], () => folder, v => { folder = v; }) : null;
+
+  /* bilde */
   const photoInput = h('input', {type:'file', accept:'image/png,image/jpeg,image/webp,image/gif', onchange: async ev => {
     const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
-    if (!S.assets){ toast('Bare redaktører kan laste opp bilder.'); return; }
+    if (!S.assets){ toast('Du kan ikke laste opp bilder.'); return; }
     toast('Laster opp bildet …');
-    try { const r = await S.assets.upload(f, f.type ? {folder:S.tripId} : {type:'image/jpeg', folder:S.tripId}); photo = r.id; showPrev(); photoLbl.lastChild.textContent = 'Bytt bilde'; toast('Bildet er klart. Husk å lagre.'); }
+    try { const r = await S.assets.upload(f, f.type ? {folder:S.tripId} : {type:'image/jpeg', folder:S.tripId}); photo = r.id; upd(); toast('Bildet er klart. Husk å lagre.'); }
     catch(e){ toast(e && e.code === 'unsupported_type' ? 'Bruk JPG, PNG eller WEBP (iPhone-bilder: ta et skjermbilde).' : e && e.code === 'too_large' ? 'Bildet er for stort (maks 20 MB).' : 'Fikk ikke lastet opp bildet.'); }
   }});
-  const photoLbl = h('label', {class:'attach'}, photoInput, h('span', {svg:ICONS.clip, style:'display:inline-flex'}), document.createTextNode(photo ? 'Bytt bilde' : 'Legg til bilde'));
-  const day = h('select', {class:'input'}, h('option', {value:''}, 'Ikke planlagt (på tavla)'), days.map(d => h('option', {value:d, selected: i.day === d}, dayLabel(d))));
-  const time = h('input', {class:'input', type:'time', value:i.time || ''});
-  const place = h('input', {class:'input', value:i.place || '', placeholder:'F.eks. Targ Węglowy eller en adresse', maxlength:'200'});
-  const flds = tripFolders();
-  const folderSel = flds.length ? h('select', {class:'input'}, h('option', {value:''}, 'Ikke valgt'), flds.map(f => h('option', {value:f.id, selected: (idea ? i.folder : S.folder) === f.id}, f.name))) : null;
-  const lf = linkFetcher({link, title, place, note, photoUrl});
-  const form = h('form', {class:'form', onsubmit: async e => {
-    e.preventDefault();
-    if (!title.value.trim()){ title.focus(); return; }
-    const data = {title:title.value.trim(), note:note.value.trim(), link:link.value.trim(), category:catVal, photo: photo || null, photoUrl: photoUrl.value.trim(), wiki: parseWiki(photoUrl.value.trim()) || '', day: day.value || null, time: time.value || '', place: place.value.trim(), folder: folderSel ? (folderSel.value || null) : (i.folder || S.folder || null)};
-    const fetched = lf.pos();
-    if (fetched){ data.lat = fetched.lat; data.lng = fetched.lng; }
-    else if (data.place && (data.place !== (i.place || '') || !hasPos(i))){
-      const pos = await geocode(data.place);
-      if (pos){ data.lat = pos.lat; data.lng = pos.lng; } else toast('Fant ikke «' + data.place + '» på kartet. Prøv en mer nøyaktig adresse.');
-    } else if (!data.place){ data.lat = null; data.lng = null; }
-    if (idea){ const ok = await write('ideas/' + idea.id, () => S.db.doc('ideas/' + idea.id).update(data)); if (ok){ toast('Lagret'); ideaDetail(idea.id); } }
-    else { sheet.close(); await addIdea(data); }
-  }},
-    lf.ui, field('Idé', 'i-title', title), field('Notat', 'i-note', note), h('div', {class:'field'}, h('label', null, 'Hva slags'), catRow),
-    h('div', {class:'field'}, h('label', null, 'Bilde'), h('div', {class:'photo-pick'}, prev, S.assets ? photoLbl : h('span', {class:'muted', style:'font-size:14px'}, 'Bare redaktører kan laste opp bilder.'))),
-    field('Eller bilde fra nett', 'i-photourl', photoUrl),
-    h('p', {class:'muted', style:'margin:-6px 0 0;font-size:13px'}, 'Opplastet bilde vises først. En Wikipedia-lenke henter bildet fra artikkelen.'),
-    folderSel ? field('Hvor på turen', 'i-folder', folderSel) : null,
-    field('Adresse', 'i-place', place),
-    h('div', {class:'row2'}, field('Dag', 'i-day', day), field('Klokkeslett', 'i-time', time)),
-    h('div', {class:'actions'},
-      idea ? deleteBtn('Slett idéen', () => write('ideas/' + idea.id, () => S.db.doc('ideas/' + idea.id).delete())) : h('span'),
-      h('button', {class:'btn primary', type:'submit'}, idea ? 'Lagre' : 'Fest på tavla'))
-  );
-  openSheet(h('h2', null, idea ? 'Endre idé' : 'Ny idé'), form);
+  const prev = h('div', {class:'placeprev'});
+  const imgOf = () => ideaImage({photo, photoUrl:photoUrl.value.trim(), wiki});
+  const cam = S.assets && !opt.share ? h('label', {class:'roundbtn', title:'Bytt bilde'}, photoInput, h('span', {class:'sr'}, 'Bytt bilde'), h('span', {svg:ICONS.camera, style:'display:inline-flex', 'aria-hidden':'true'})) : null;
+  const drawPrev = () => { const img = imgOf(), c = CATS[catVal] || CATS.Annet;
+    prev.replaceChildren(h('div', {class:'placeprev-img', style:catStyle(c)}, h('span', {svg:ICONS[c.icon] || ICONS.other, 'aria-hidden':'true'}), img ? h('img', {src:img.src, alt:'', referrerpolicy:'no-referrer', onerror: e => e.target.remove()}) : null),
+      ...[h('div', {class:'placeprev-txt'}, h('div', null, h('b', null, title.value.trim() || 'Nytt sted'), place.value.trim() ? h('span', null, place.value.trim()) : null), cam)]); };
+
+  /* søk og lenke */
+  const q = h('input', {type:'search', id:'i-search', placeholder:'Søk sted eller lim inn lenke', 'aria-label':'Søk sted eller lim inn lenke', autocomplete:'off', enterkeyhint:'search', maxlength:'600'});
+  const results = h('div', {class:'results', 'aria-live':'polite'});
+  let timer = null, run = 0;
+  const pick = async p => {
+    title.value = p.title || ''; place.value = p.place || ''; pos = p.lat != null ? {lat:p.lat, lng:p.lng, place:place.value} : null;
+    if (p.category) catVal = p.category;
+    if (p.link) link.value = p.link; if (p.note) note.value = p.note; photoUrl.value = p.image || ''; wiki = ''; photo = null;
+    q.value = p.title || ''; q.blur(); results.replaceChildren(); catRow.redraw(); chosen = true; upd();
+    if (p.lat != null && !p.image){ const mine = ++run, w = await wikiNear(p); if (mine === run && w){ wiki = w; photoUrl.value = ''; wikiImage(w); setTimeout(upd, 700); setTimeout(upd, 2200); upd(); } }
+  };
+  const manual = v => h('button', {type:'button', class:'result', onclick:() => pick({title:v})}, h('span', {class:'row-ic', svg:ICONS.plus, 'aria-hidden':'true'}), h('span', {class:'row-txt'}, h('b', null, 'Legg til «' + v + '»'), h('small', null, 'Uten plassering på kartet')));
+  const search = async () => {
+    const v = q.value.trim(), mine = ++run;
+    if (v.length < 2){ results.replaceChildren(); return; }
+    if (/^https?:\/\//i.test(v)){
+      results.replaceChildren(h('p', {class:'muted'}, 'Henter stedet …'));
+      try {
+        if (!window.yaffleLinkInfo) throw new Error('Lenkehenting er ikke tilgjengelig her');
+        const j = await window.yaffleLinkInfo(v); if (mine !== run) return;
+        await pick({title:j.title || '', place:j.address || (j.source === 'google' ? j.title : '') || '', lat:j.lat, lng:j.lng, note:j.description ? String(j.description).slice(0, 600) : '', image:j.image, link:v});
+        if (j.partial) toast('Siden stengte for oppslag, så bare navnet ble hentet.');
+      } catch(e){ if (mine !== run) return; link.value = v; chosen = true; more.open = true; upd();
+        results.replaceChildren(h('p', {class:'muted'}, 'Fikk ikke hentet lenken. Den er tatt vare på, så skriv inn navnet under.')); title.focus(); }
+      return;
+    }
+    try { const list = await searchPlaces(v); if (mine !== run) return;
+      results.replaceChildren(...list.map(p => h('button', {type:'button', class:'result', onclick:() => pick(p)}, h('span', {class:'row-ic', svg:ICONS.pin, 'aria-hidden':'true'}), h('span', {class:'row-txt'}, h('b', null, p.title), p.sub ? h('small', null, p.sub) : null))), manual(v));
+    } catch(e){ if (mine === run) results.replaceChildren(manual(v)); }
+  };
+  q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 350); });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); clearTimeout(timer); search(); } });
+
+  let chosen = !!idea;
+  const sel = (label, row) => h('div', {class:'pickset'}, h('h3', null, label), row);
+  const more = h('details', {class:'more', open: idea && (i.note || i.link) ? true : null}, h('summary', null, h('span', {svg:ICONS.plus, 'aria-hidden':'true'}), opt.share ? 'Endre navn eller adresse' : 'Notat, klokkeslett og mer'),
+    h('div', {class:'form'}, field('Navn', 'i-title', title), opt.share ? null : field('Notat', 'i-note', note), opt.share ? null : field('Klokkeslett', 'i-time', time), field('Adresse', 'i-place', place), field('Lenke', 'i-link', link), opt.share ? null : field('Bilde fra nett', 'i-photourl', photoUrl),
+      folderRowEl ? h('div', {class:'field'}, h('label', null, 'Område'), folderRowEl) : null));
+  const btn = h('button', {class:'btn primary wide', type:'submit'});
+  const body = h('div', {class:'placebody'}, prev, days.length ? sel('Når?', dayRow) : null, sel('Hva slags?', catRow), more, btn,
+    idea ? h('div', {class:'centered'}, deleteBtn('Slett stedet', () => write('ideas/' + idea.id, () => S.db.doc('ideas/' + idea.id).delete()))) : null);
+  function upd(){ body.hidden = !chosen; if (chosen) drawPrev(); btn.textContent = idea ? 'Lagre' : opt.share ? 'Del i chatten' : day ? 'Legg til på ' + WD[D(day).getUTCDay()] : 'Legg til i Steder'; }
+  title.addEventListener('input', drawPrev); place.addEventListener('input', drawPrev); photoUrl.addEventListener('change', drawPrev);
+  const form = h('form', {class:'placeform', onsubmit: async e => {
+    e.preventDefault(); if (busy || !chosen) return;
+    if (!title.value.trim()){ more.open = true; title.focus(); return; }
+    busy = true; btn.disabled = true;
+    try {
+      const purl = photoUrl.value.trim();
+      const data = {title:title.value.trim(), note:note.value.trim(), link:link.value.trim(), category:catVal, photo, photoUrl:purl, wiki: parseWiki(purl) || (purl ? '' : wiki), day: day || null, time:time.value || '', place:place.value.trim(), folder: folder || null};
+      if (pos && data.place === pos.place){ data.lat = pos.lat; data.lng = pos.lng; }
+      else if (data.place){ const g = await geocode(data.place); if (g){ data.lat = g.lat; data.lng = g.lng; } else { data.lat = null; data.lng = null; toast('Fant ikke adressen på kartet, men stedet er lagret.'); } }
+      else { data.lat = null; data.lng = null; }
+      if (opt.share){ await opt.share(data); return; }
+      if (idea){ if (await write('ideas/' + idea.id, () => S.db.doc('ideas/' + idea.id).update(data))){ toast('Lagret'); ideaDetail(idea.id); } }
+      else { sheet.close(); await addIdea(data); }
+    } finally { busy = false; btn.disabled = false; }
+  }}, idea ? null : h('label', {class:'searchbox'}, h('span', {svg:ICONS.search, 'aria-hidden':'true'}), q), results, body);
+  upd();
+  openSheet(h('h2', {class:'sheet-title'}, idea ? 'Endre sted' : opt.share ? 'Del et sted' : 'Legg til sted'), form);
+  sheet.classList.add('tall');
+  if (!idea) setTimeout(() => q.focus({preventScroll:true}), 60);
 }
 
 function tripSheet(){
   const t = S.trip || {};
-  const title = h('input', {class:'input', value:t.title || '', placeholder:'Gdańsk', maxlength:'40'});
+  const title = h('input', {class:'input', value:t.title || '', placeholder:'København', maxlength:'40'});
   const note = h('input', {class:'input', value:t.note || '', placeholder:'Jentetur', maxlength:'60'});
   const start = h('input', {class:'input', type:'date', value:t.start || ''});
   const end = h('input', {class:'input', type:'date', value:t.end || ''});
@@ -1632,7 +1550,8 @@ function tripSheet(){
         cover ? h('button', {class:'linkbtn', type:'button', onclick:() => { cover = null; showPrev(); }}, 'Fjern') : null)),
     field('Eller bilde fra nett', 't-cover', coverUrl),
     h('p', {class:'muted', style:'margin:-6px 0 0;font-size:13px'}, 'Uten bilde bruker Yaffle Wikipedia-bildet av stedet.'),
-    h('p', {class:'muted', style:'margin:0;font-size:14px'}, '«Alle er med» vises når så mange har gitt hjerte til en idé.'),
+    S.trip && S.tripId ? h('button', {type:'button', class:'linkbtn', style:'justify-self:start', onclick:() => foldersSheet()}, 'Flere byer? Del turen i områder') : null,
+    h('p', {class:'muted', style:'margin:0;font-size:14px'}, '«Alle er med» vises når så mange har gitt hjerte til et sted.'),
     h('div', {class:'actions'}, h('span'), h('button', {class:'btn primary', type:'submit'}, 'Lagre')),
     S.trip && S.tripId ? dangerZone() : null
   );
@@ -1667,7 +1586,7 @@ function dangerZone(){
     }
     box.replaceChildren(
       h('h3', null, 'Slett turen'),
-      h('p', {class:'muted'}, 'Sletter ' + name + ' for alle: plan, idéer, pakkelister, kvitteringer og bilder. Dette kan ikke angres.'),
+      h('p', {class:'muted'}, 'Sletter ' + name + ' for alle: plan, steder, pakkelister, kvitteringer og bilder. Dette kan ikke angres.'),
       twoTap('Slett turen', 'Slett for alle? Trykk igjen', async () => {
         try { await window.yaffleRemoveTripFiles(tid); } catch(_){ throw new Error('Fikk ikke slettet filene. Prøv igjen.'); }
         const { error } = await window.yaffleRpc('delete_trip', {p_trip: tid});
@@ -1701,24 +1620,6 @@ function tripCover(t){
   return w ? w.src : null;
 }
 // Datoer som to små kalenderblader: 19 NOV → 22 NOV · 3 netter
-function tripDates(t){
-  if (!isoDate(t.start)) return h('span', {class:'datechip empty'}, 'Ingen datoer ennå');
-  const MS = ['JAN','FEB','MAR','APR','MAI','JUN','JUL','AUG','SEP','OKT','NOV','DES'];
-  const leaf = iso => { const d = D(iso); return h('span', {class:'leaf'}, h('b', null, d.getUTCDate()), h('small', null, MS[d.getUTCMonth()])); };
-  const nights = isoDate(t.end) ? Math.round((D(t.end) - D(t.start)) / 864e5) : 0;
-  const year = D(t.start).getUTCFullYear(); const thisYear = new Date().getFullYear();
-  return h('span', {class:'datechip', 'aria-label': tripRange(t)},
-    leaf(t.start),
-    isoDate(t.end) && t.end !== t.start ? [h('span', {class:'arrow', 'aria-hidden':'true'}, '→'), leaf(t.end)] : null,
-    h('span', {class:'meta'}, nights > 0 ? nights + (nights === 1 ? ' natt' : ' netter') : 'dagstur', year !== thisYear ? h('small', null, year) : null));
-}
-function tripRange(t){
-  if (!isoDate(t.start) || !isoDate(t.end)) return '';
-  const a = D(t.start), b = D(t.end);
-  return a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear()
-    ? a.getUTCDate() + '.–' + b.getUTCDate() + '. ' + MONL[b.getUTCMonth()] + ' ' + b.getUTCFullYear()
-    : a.getUTCDate() + '. ' + MON[a.getUTCMonth()] + ' – ' + b.getUTCDate() + '. ' + MON[b.getUTCMonth()] + ' ' + b.getUTCFullYear();
-}
 function tripPill(t){
   if (!isoDate(t.start)) return 'dato ikke satt';
   const now = new Date(); const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12));
@@ -1738,29 +1639,70 @@ function homeView(){
   const when = t => String(t.start || '9999') + (t.time || '');
   const next = S.trips.filter(t => !isPast(t)).sort((a, b) => when(a) < when(b) ? -1 : 1);
   const past = S.trips.filter(isPast).sort((a, b) => String(a.start) > String(b.start) ? -1 : 1);
-  const list = S.homeTab === 'past' ? past : next;
-  const tab = (id, label) => h('button', {class:'tab', role:'tab', 'aria-selected': String(S.homeTab === id), onclick:() => { S.homeTab = id; render(); }}, label);
-  if (!S.loaded.trips) return [h('p', {class:'muted', style:'margin-top:60px'}, 'Henter turene dine …')];
+  if (!S.loaded.trips) return [h('p', {class:'muted', style:'margin-top:60px'}, 'Henter planene dine …')];
+  S.trips.forEach(t => subscribeChat(t.id));
+  const showPast = S.homeTab === 'past';
+  const big = next.find(t => !isTreff(t));
+  const list = showPast ? past : next.filter(t => t !== big);
+  const tab = (id, label) => h('button', {type:'button', role:'tab', 'aria-selected': String((S.homeTab === 'past') === (id === 'past')), onclick:() => { S.homeTab = id; render(); }}, label);
   return [
-    h('nav', {class:'tabs', role:'tablist', 'aria-label':'Turer og treff', style:'margin-top:26px'}, tab('next', 'Kommende'), tab('past', 'Tidligere')),
-    h('div', {class:'homeactions'},
-      h('button', {type:'button', class:'homeact primary', onclick:() => createSheet()}, h('b', null, '+'), 'Lag noe nytt'),
-      h('button', {type:'button', class:'homeact', onclick:() => friendsSheet()}, 'Venner')),
-    h('div', {class:'trips'},
-      list.map(t => {
-        if (isTreff(t)) return treffCard(t);
-        const ids = S.tripMembers[t.id] || [];
-        const cover = tripCover(t);
-        return h('button', {class:'tripcard' + (t.id === S.tripId ? ' current' : '') + (cover ? ' has-cover' : ''), onclick:() => openTrip(t.id)},
-          cover ? h('img', {class:'tripcard-bg', src:cover, alt:'', referrerpolicy:'no-referrer', onerror: e => { e.target.closest('.tripcard').classList.remove('has-cover'); e.target.remove(); }}) : null,
-          h('div', {class:'tripcard-top'}, h('span', {class:'eyebrow'}, t.note || 'Tur'), h('span', {class:'countpill' + (tripPill(t) === 'pågår nå' ? ' live' : '')}, tripPill(t))),
-          h('div', {class:'tripcard-title'}, t.title || 'Uten navn'),
-          h('div', {class:'tripcard-foot'}, tripDates(t), ids.length ? h('span', {class:'faces'}, ids.slice(0, 5).map(id => face(id, true))) : null));
-      }),
-      !list.length && S.homeTab === 'next' ? h('p', {class:'muted'}, 'Ingenting planlagt ennå. Lag et treff eller en tur.') : null,
-      !list.length && S.homeTab === 'past' ? h('p', {class:'muted'}, 'Ingen tidligere turer ennå.') : null
-    )
+    big ? bigTrip(big) : null,
+    h('div', {class:'wordtabs', role:'tablist', 'aria-label':'Planer'}, tab('next', 'Kommende'), tab('past', 'Tidligere')),
+    list.length ? h('div', {class:'planlist'}, list.map(planRow))
+      : h('div', {class:'empty'}, h('p', null, showPast ? 'Ingen tidligere planer ennå.' : big ? 'Ingen andre planer ennå.' : 'Ingenting planlagt ennå.'),
+        !showPast ? h('button', {type:'button', class:'btn ' + (big ? 'ghost' : 'primary'), style:'margin-top:14px', onclick:() => createSheet()}, big ? 'Lag et treff' : 'Lag en plan') : null)
   ];
+}
+function bigTrip(t){
+  const ids = S.tripMembers[t.id] || [];
+  const nights = isoDate(t.start) && isoDate(t.end) ? Math.round((D(t.end) - D(t.start)) / 864e5) : 0;
+  return h('button', {type:'button', class:'bigtrip', onclick:() => openTrip(t.id)}, coverImg(tripCover(t), HUS),
+    h('span', {class:'bigtrip-in'},
+      h('span', {class:'bigtrip-row'}, h('span', {class:'bigtrip-title'}, t.title || 'Uten navn'), h('span', {class:'pill ok'}, tripPill(t))),
+      h('span', {class:'bigtrip-row'}, h('span', null, isoDate(t.start) ? dateSpan(t.start, isoDate(t.end) ? t.end : t.start) + (nights ? ', ' + nights + (nights === 1 ? ' natt' : ' netter') : '') : t.note || 'Datoer ikke satt'),
+        ids.length ? h('span', {class:'faces'}, ids.slice(0, 5).map(id => face(id, true))) : null)));
+}
+function planThumb(t){
+  if (!isTreff(t)) return coverImg(tripCover(t), HUS, 'planthumb');
+  const c = treffCover(t);
+  return c ? coverImg(c, VAFFEL, 'planthumb') : h('span', {class:'planthumb ic type-' + subOf(t), svg:ICONS[planType(t).icon] || ICONS.other, 'aria-hidden':'true'});
+}
+function planRow(t){
+  const treff = isTreff(t), past = isPast(t), mine = treff ? answersOf(t.id)[S.me] : null;
+  const d = isoDate(t.start) ? D(t.start) : null;
+  const status = !treff ? (past ? null : ['neutral', tripPill(t)]) : past ? null : mine === 'yes' ? ['ok', 'Kommer'] : mine === 'maybe' ? ['neutral', 'Kanskje'] : mine === 'no' ? ['neutral', 'Kan ikke'] : ['cta', 'Svar'];
+  return h('button', {type:'button', class:'row planrow', onclick:() => treff ? openTreff(t) : openTrip(t.id)}, planThumb(t),
+    h('span', {class:'row-txt'},
+      h('small', null, d ? h('strong', null, treff ? d.getUTCDate() + '. ' + MONL[d.getUTCMonth()] : dateSpan(t.start, isoDate(t.end) ? t.end : t.start)) : 'Dato ikke satt', treff && d ? WD[d.getUTCDay()] + (t.time ? ' ' + t.time : '') : null),
+      h('b', null, t.title || (treff ? 'Treff' : 'Tur')),
+      (treff ? t.place : t.note) ? h('small', null, treff ? t.place : t.note) : null),
+    status ? h('span', {class:'pill ' + status[0]}, status[1]) : null);
+}
+// Ubesvarte invitasjoner åpnes som en invitasjon, resten rett på detaljene
+function openTreff(t){
+  if (!isPast(t) && S.me && !answersOf(t.id)[S.me] && !organizersOf(t).includes(S.me)) invitedSheet(t); else treffSheet(t.id, 'info');
+}
+function invitedSheet(t, step){
+  const org = organizerOf(t), who = org ? nameOf(org) : 'Gjengen';
+  const head = h('div', {class:'invited-top'}, coverImg(treffCover(t), VAFFEL), h('h2', null, t.title || 'Treff'));
+  const answer = async a => { await setRsvp(t, a); treffSheet(t.id, 'info'); };
+  let body;
+  if (step === 'no'){
+    const ta = h('textarea', {class:'input', id:'inv-note', placeholder:'Hilsen (valgfritt)', maxlength:'500', rows:'3'});
+    const send = h('button', {type:'button', class:'btn primary wide', onclick: async () => {
+      send.disabled = true; const text = ta.value.trim();
+      await setRsvp(t, 'no');
+      if (text) try { await S.rdb.collection('trips/' + t.id + '/chat').doc().set({by:S.me, text, at:Date.now()}); } catch(e){ toast('Svaret er lagret, men hilsenen ble ikke sendt.'); }
+      sheet.close();
+    }}, 'Send svar');
+    body = [h('div', {class:'invited-txt left'}, h('b', null, 'Kan ikke komme'), h('label', {for:'inv-note'}, 'Skriv gjerne en hilsen. Den legges i chatten.')), ta, send, h('button', {type:'button', class:'btn soft wide', onclick:() => invitedSheet(t)}, 'Tilbake')];
+  } else body = [org ? h('span', {class:'invited-face'}, face(org, false, true)) : null,
+    h('div', {class:'invited-txt'}, h('b', null, who + ' inviterer deg'), h('span', null, [treffWhen(t, true), t.place].filter(Boolean).join(', '))),
+    h('button', {type:'button', class:'btn primary wide', onclick:() => answer('yes')}, 'Jeg kommer'),
+    h('div', {class:'row2'}, h('button', {type:'button', class:'btn soft', onclick:() => answer('maybe')}, 'Kanskje'), h('button', {type:'button', class:'btn soft', onclick:() => invitedSheet(t, 'no')}, 'Kan ikke')),
+    h('button', {type:'button', class:'linkbtn', onclick:() => treffSheet(t.id, 'info')}, 'Se detaljene først')];
+  openSheet(head, h('div', {class:'invited'}, body));
+  sheet.classList.add('photo');
 }
 function newTripSheet(){
   const title = h('input', {class:'input', placeholder:'F.eks. København', maxlength:'40'});
@@ -1780,30 +1722,32 @@ function newTripSheet(){
     field('Hvor skal dere?', 'n-title', title), field('Hva slags tur', 'n-note', note),
     h('div', {class:'row2'}, field('Avreise', 'n-start', start), field('Hjemreise', 'n-end', end)),
     h('p', {class:'muted', style:'margin:0;font-size:14px'}, 'Når turen er laget, kan du invitere gjengen med en lenke.'),
-    h('div', {class:'actions'}, h('span'), btn));
-  openSheet(h('h2', null, 'Ny tur'), form);
+    h('div', {class:'actions'}, btn));
+  openSheet(h('h2', {class:'sheet-title'}, 'Ny plan'), planKinds('tur'), h('div', {class:'planart'}, coverImg(null, HUS)), form);
+  sheet.classList.add('petal');
 }
 async function inviteSheet(reset){
-  openSheet(h('h2', null, 'Inviter flere'), h('p', {class:'muted'}, 'Lager lenke …'));
+  const t = S.trip || {}, days = tripDays(), ids = memberIds();
+  const ticket = () => h('div', {class:'ticket'}, coverImg(tripCover(t), HUS), h('div', {class:'ticket-in'}, h('b', null, t.title || 'Turen'), h('span', null, days.length ? dateSpan(days[0], days[days.length - 1]) : 'Datoer ikke satt'),
+    h('div', {class:'ticket-foot'}, h('span', {class:'faces'}, ids.slice(0, 6).map(id => face(id, true))), h('span', {class:'ticket-logo', 'aria-hidden':'true'}, h('span', {class:'brandmark', svg:LOGO}), h('span', {class:'wordmark'}, 'Yaffle')))));
+  const show = (...kids) => { openSheet(h('h2', {class:'sheet-title'}, 'Inviter gjengen'), ticket(), ...kids); sheet.classList.add('berry'); };
+  show(h('p', {class:'berry-note'}, 'Lager lenke …'));
   const { data: code, error } = await window.yaffleRpc(reset ? 'reset_invite' : 'create_invite', {p_trip:S.tripId});
-  if (error || !code){ openSheet(h('h2', null, 'Inviter flere'), h('p', null, 'Fikk ikke laget en lenke. Prøv igjen.')); return; }
+  if (!sheet.open || !sheet.classList.contains('berry')) return;
+  if (error || !code){ show(h('p', {class:'berry-note'}, 'Fikk ikke laget en lenke. Prøv igjen.')); return; }
   const url = location.origin + location.pathname + '?bli-med=' + code;
-  const inp = h('input', {class:'input', id:'invite-url', readonly:true, value:url, onfocus: e => e.target.select()});
-  openSheet(h('h2', null, 'Inviter flere'),
-    h('p', null, 'Send lenken til dem som skal være med på ' + (S.trip && S.trip.title || 'turen') + '. De lager en konto og havner rett i turen.'),
-    inp,
-    h('div', {style:'display:flex;flex-wrap:wrap;gap:10px;margin-top:12px'},
-      h('button', {class:'btn primary', onclick: async () => { try { await navigator.clipboard.writeText(url); toast('Lenken er kopiert'); } catch(e){ inp.select(); toast('Merk lenken og kopier den'); } }}, 'Kopier lenke'),
-      navigator.share ? h('button', {class:'btn ghost', onclick: () => navigator.share({title:'Bli med på ' + (S.trip && S.trip.title || 'tur') + ' i Yaffle', url}).catch(() => {})}, 'Del') : null),
-    h('p', {class:'muted', style:'font-size:14px;margin-top:18px'}, 'Alle med lenken kan bli med. Har den kommet på avveie, lag en ny, så slutter den gamle å virke.'),
-    h('button', {class:'linkbtn', onclick:() => inviteSheet(true)}, 'Lag ny lenke'));
+  const copy = async () => { try { await navigator.clipboard.writeText(url); toast('Lenken er kopiert'); } catch(e){ toast(url); } };
+  show(h('p', {class:'berry-note'}, 'Alle med lenken kan bli med på turen.'),
+    h('button', {type:'button', class:'btn lime wide', onclick:() => navigator.share ? navigator.share({title:'Bli med på ' + (t.title || 'tur') + ' i Yaffle', url}).catch(() => {}) : copy()}, h('span', {svg:ICONS.share, style:'display:inline-flex', 'aria-hidden':'true'}), navigator.share ? 'Del lenken' : 'Kopier lenken'),
+    navigator.share ? h('button', {type:'button', class:'btn deep wide', onclick:copy}, 'Kopier lenken') : null,
+    h('button', {type:'button', class:'linkbtn', onclick:() => inviteSheet(true)}, 'Lag ny lenke (den gamle slutter å virke)'));
 }
 
 /* ---------- treff, venner og gjenger ---------- */
 const isTreff = t => t && t.kind === 'treff';
 // Hva slags plan: alle unntatt tur lagres som treff med en undertype
 const PLAN_TYPES = [
-  {id:'treff', label:'Treff', icon:'chat', desc:'Middag, kaffe, en kveld ute'},
+  {id:'treff', label:'Treff', icon:'cup', desc:'Middag, kaffe, en kveld ute'},
   {id:'arrangement', label:'Arrangement', icon:'cheers', desc:'Fest, bursdag, utdrikningslag. Med liste over hvem som tar med hva'},
   {id:'tur', label:'Tur', icon:'flight', desc:'Reise med bookinger og plan'}
 ];
@@ -1815,12 +1759,10 @@ const organizersOf = t => !t ? [] : Array.isArray(t.organizers) && t.organizers.
 const organizerOf = t => organizersOf(t)[0] || null;
 const isOrganizer = t => !organizersOf(t).length || organizersOf(t).includes(S.me);
 const orgNames = t => { const n = organizersOf(t).map(id => id === S.me ? 'deg' : nameOf(id)); return n.length < 3 ? n.join(' og ') : n.slice(0, -1).join(', ') + ' og ' + n[n.length - 1]; };
-function createSheet(){
-  openSheet(h('h2', null, 'Hva vil du lage?'),
-    h('div', {class:'typegrid'}, PLAN_TYPES.map(p => h('button', {type:'button', class:'typecard type-' + p.id, onclick:() => p.id === 'tur' ? newTripSheet() : treffForm(null, p.id)},
-      h('span', {class:'typeicon', svg: ICONS[p.icon] || ICONS.other, 'aria-hidden':'true'}),
-      h('span', {class:'typetxt'}, h('b', null, p.label), h('span', null, p.desc))))));
+function planKinds(cur){
+  return h('div', {class:'kindseg', role:'group', 'aria-label':'Hva slags plan'}, ['tur', 'treff', 'arrangement'].map(id => h('button', {type:'button', 'aria-pressed': String(id === cur), onclick:() => id === cur ? null : id === 'tur' ? newTripSheet() : treffForm(null, id)}, PLAN_TYPES.find(p => p.id === id).label)));
 }
+function createSheet(){ newTripSheet(); }
 const RSVP = [['yes','Kommer'],['maybe','Kanskje'],['no','Kan ikke']];
 async function rpc(name, args){
   const { data, error } = await window.yaffleRpc(name, args || {});
@@ -1831,7 +1773,7 @@ function treffWhen(t, long){
   if (!isoDate(t.start)) return 'Dato ikke satt';
   const d = D(t.start);
   const s = (long ? cap(WD[d.getUTCDay()]) : WD[d.getUTCDay()].slice(0, 3)) + ' ' + d.getUTCDate() + '. ' + (long ? MONL : MON)[d.getUTCMonth()];
-  return s + (t.time ? ' · ' + t.time : '');
+  return s + (t.time ? ' kl. ' + t.time : '');
 }
 function answersOf(tid){ return S.rsvp[tid] || {}; }
 function rsvpSummary(t){
@@ -1851,21 +1793,6 @@ function rsvpButtons(t){
   const mine = answersOf(t.id)[S.me];
   return h('div', {class:'rsvp', role:'group', 'aria-label':'Kommer du?'}, RSVP.map(([k, l]) =>
     h('button', {type:'button', class:'rsvp-' + k, 'aria-pressed': String(mine === k), onclick: e => { e.stopPropagation(); setRsvp(t, k); }}, l)));
-}
-function treffCard(t){
-  const ids = S.tripMembers[t.id] || [], a = answersOf(t.id);
-  const coming = ids.filter(id => a[id] === 'yes');
-  const cover = treffCover(t);
-  return h('article', {class:'treffcard' + (cover ? ' has-img' : ''), tabindex:'0', role:'button', 'aria-label': (t.title || 'Treff') + ', ' + treffWhen(t, true),
-      onclick:() => treffSheet(t.id, 'info'), onkeydown: e => { if (e.key === 'Enter') treffSheet(t.id, 'info'); }},
-    cover ? h('img', {class:'treff-img', src:cover, alt:'', loading:'lazy', referrerpolicy:'no-referrer', onerror: e => e.target.remove()}) : null,
-    h('div', {class:'treff-k'}, planType(t).label + ' · ' + treffWhen(t)),
-    h('div', {class:'treff-t'}, t.title || 'Treff'),
-    t.place ? h('div', {class:'treff-m'}, t.place) : null,
-    h('div', {class:'treff-who'}, coming.length ? h('span', {class:'faces'}, coming.slice(0, 6).map(id => face(id, true))) : null, h('span', null, rsvpSummary(t)),
-      (n => h('button', {type:'button', class:'chatmini chatbtn', onclick: e => { e.stopPropagation(); treffSheet(t.id, 'chat'); }}, h('span', {svg:ICONS.chat, style:'display:inline-flex'}), 'Chat', n ? h('b', {class:'chatbadge'}, n) : null))((subscribeChat(t.id), unreadChat(t.id)))),
-    hasBring(t) && bringCount(t.id).all ? (c => h('div', {class:'bringprog'}, h('span', null, c.taken + ' av ' + c.all + ' ting tatt'), h('span', {class:'bar'}, h('i', {style:'width:' + Math.round(c.taken / c.all * 100) + '%'})))) (bringCount(t.id)) : null,
-    rsvpButtons(t));
 }
 function inviteLinkBox(tid, label){
   const box = h('div', {class:'invitebox'}, h('button', {type:'button', class:'btn ghost', onclick: async () => {
@@ -1906,9 +1833,8 @@ function treffSheet(tid, tab){
     h('div', {class:'tfoot'}, inviteLinkBox(t.id, 'Bli med: ' + (t.title || 'treff')), treffDanger(t)));
   const cover = treffCover(t);
   openSheet(
-    cover ? h('img', {class:'tcover', src:cover, alt:'', referrerpolicy:'no-referrer', onerror: e => e.target.remove()}) : null,
+    coverImg(cover, VAFFEL, 'tcover'),
     h('div', {class:'thead'},
-      h('span', {class:'treff-k'}, planType(t).label),
       h('h2', null, t.title || 'Treff'),
       h('div', {class:'tfacts'},
         h('span', {class:'tfact'}, h('span', {svg:ICONS.cal, 'aria-hidden':'true'}), treffWhen(t, true)),
@@ -1918,6 +1844,7 @@ function treffSheet(tid, tab){
       isOrganizer(t) ? h('button', {type:'button', class:'tedit', onclick:() => treffForm(t)}, 'Endre') : null),
     h('div', {class:'ttabs', role:'tablist'}, tabBtn('info', 'Info'), bring ? tabBtn('ta', 'Ta med', bc.all ? bc.taken + '/' + bc.all : null) : null, polls ? tabBtn('polls', 'Stem', (S.polls[t.id] || []).filter(p => !((p.votes || {})[S.me] || []).length).length || null) : null, tabBtn('chat', 'Chat', unread || null)),
     body);
+  sheet.classList.add('photo');
 }
 function treffDanger(t){
   const box = h('div', {class:'dangerzone'});
@@ -1950,12 +1877,15 @@ function personFace(p){
   if (p.photo){ const u = blobUrl(p.photo); if (u) return h('img', {class:'face', src:u, alt:''}); }
   return h('span', {class:'face', style:'background:' + hashColor(p.id), 'aria-hidden':'true'}, (p.nick || '?').trim()[0].toUpperCase());
 }
-async function friendsSheet(){
-  openSheet(h('h2', null, 'Venner'), h('p', {class:'muted'}, 'Henter vennene dine …'));
-  await loadFriends(true);
-  const q = h('input', {class:'input', type:'search', placeholder:'Søk etter navn eller hel e-post', 'aria-label':'Søk etter venner', autocomplete:'off'});
-  const results = h('div');
-  const favBox = h('div'), allBox = h('div'), groupBox = h('div');
+let friendsNode = null;
+function friendsView(){
+  if (!friendsNode) friendsNode = buildFriends();
+  return friendsNode;
+}
+function friendsSheet(){ if (sheet.open) sheet.close(); friendsNode = null; go('venner'); }
+function buildFriends(){
+  const q = h('input', {type:'search', id:'venn-sok', placeholder:'Søk etter navn eller hel e-post', 'aria-label':'Søk etter venner', autocomplete:'off'});
+  const results = h('div'), groupBox = h('div', {class:'groups'}), allBox = h('div');
   let timer = null;
   const row = (p, mode) => {
     let armed = false;
@@ -1969,7 +1899,7 @@ async function friendsSheet(){
             try { await rpc('add_friend', {p_user: p.id}); await loadFriends(true); p.is_friend = true; draw(); search(); toast(p.nick + ' er lagt til'); } catch(e){ toast(e.message); }
           }}, 'Legg til'))
         : [h('button', {type:'button', class:'star' + (p.favorite ? ' on' : ''), 'aria-pressed': String(!!p.favorite), 'aria-label':'Favoritt', onclick: async () => {
-            try { await rpc('set_favorite', {p_user: p.id, p_fav: !p.favorite}); p.favorite = !p.favorite; await loadFriends(true); draw(); } catch(e){ toast(e.message); }
+            try { await rpc('set_favorite', {p_user: p.id, p_fav: !p.favorite}); await loadFriends(true); draw(); } catch(e){ toast(e.message); }
           }}, '★'), rm]);
   };
   const search = async () => {
@@ -1977,28 +1907,27 @@ async function friendsSheet(){
     if (v.length < 2){ results.replaceChildren(); return; }
     try {
       const list = await rpc('search_users', {p_q: v});
-      results.replaceChildren(h('h3', {class:'sheet-sub'}, 'Treff på Yaffle'),
-        list.length ? h('div', {class:'people'}, list.map(p => row(p, 'search'))) : h('p', {class:'muted'}, 'Fant ingen.'));
+      results.replaceChildren(h('h2', {class:'sub'}, 'Treff på Yaffle'), list.length ? h('div', {class:'people'}, list.map(p => row(p, 'search'))) : h('p', {class:'muted'}, 'Fant ingen.'));
     } catch(e){ results.replaceChildren(h('p', {class:'muted'}, e.message)); }
   };
   q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 300); });
   const draw = () => {
-    const fr = S.friends || [];
-    const favs = fr.filter(p => p.favorite), rest = fr.filter(p => !p.favorite);
-    favBox.replaceChildren(h('h3', {class:'sheet-sub'}, 'Favoritter'), favs.length ? h('div', {class:'people'}, favs.map(p => row(p))) : h('p', {class:'muted'}, fr.length ? 'Trykk ★ for å gjøre noen til favoritt.' : ''));
-    allBox.replaceChildren(h('h3', {class:'sheet-sub'}, favs.length ? 'Alle andre venner' : 'Venner'), rest.length ? h('div', {class:'people'}, rest.map(p => row(p))) : h('p', {class:'muted'}, fr.length ? 'Alle vennene dine er favoritter.' : 'Ingen venner ennå.'));
-    groupBox.replaceChildren(h('h3', {class:'sheet-sub'}, 'Gjenger'),
-      ...(S.groups || []).map(g => h('button', {type:'button', class:'groupcard', onclick:() => groupSheet(g)}, h('b', null, g.name), h('span', null, g.members.map(id => nameOf(id)).join(', ') || 'Ingen ennå'))),
-      h('button', {type:'button', class:'addcard', onclick:() => groupSheet(null)}, h('b', null, '+'), 'Ny gjeng'));
+    const fr = (S.friends || []).slice().sort((a, b) => (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || String(a.nick).localeCompare(String(b.nick), 'nb'));
+    groupBox.replaceChildren(...(S.groups || []).map(g => h('button', {type:'button', class:'groupcard', onclick:() => groupSheet(g)},
+      h('span', {class:'faces'}, [...new Set([S.me, ...g.members])].filter(Boolean).slice(0, 6).map(id => { const p = fr.find(x => x.id === id); return p ? personFace(p) : face(id); })),
+      h('b', null, g.name), h('span', null, (n => n + (n === 1 ? ' venn' : ' venner'))(new Set([S.me, ...g.members]).size)))),
+      h('button', {type:'button', class:'textadd', onclick:() => groupSheet(null)}, h('span', {svg:ICONS.plus, 'aria-hidden':'true'}), 'Ny gjeng'));
+    allBox.replaceChildren(h('h2', {class:'sub'}, 'Venner'), S.friends && !fr.length ? h('p', {class:'muted'}, 'Ingen venner ennå. Søk etter noen, eller inviter dem.') : h('div', {class:'people'}, fr.map(p => row(p))));
   };
-  draw();
-  openSheet(h('h2', null, 'Venner'), q, results, favBox, allBox, groupBox,
-    h('div', {class:'invitebox', style:'margin-top:18px'}, h('button', {type:'button', class:'btn ghost', onclick: async () => {
-      const url = location.origin + location.pathname;
-      if (navigator.share) navigator.share({title:'Bli med i Yaffle', text:'Lag en bruker, så kan vi planlegge sammen.', url}).catch(() => {});
-      else { try { await navigator.clipboard.writeText(url); toast('Lenken er kopiert'); } catch(e){ toast(url); } }
-    }}, 'Inviter noen som ikke har Yaffle')));
-  setTimeout(() => q.focus(), 60);
+  const invite = async () => {
+    const url = location.origin + location.pathname;
+    if (navigator.share) navigator.share({title:'Bli med i Yaffle', text:'Lag en bruker, så kan vi planlegge sammen.', url}).catch(() => {});
+    else { try { await navigator.clipboard.writeText(url); toast('Lenken er kopiert'); } catch(e){ toast(url); } }
+  };
+  const act = (icon, t, s, fn) => h('button', {type:'button', class:'row', onclick:fn}, h('span', {class:'row-ic', svg:icon, 'aria-hidden':'true'}), h('span', {class:'row-txt'}, h('b', null, t), h('small', null, s)));
+  draw(); loadFriends(true).then(draw);
+  return h('div', {class:'friends'}, h('div', {class:'pagehead'}, h('h1', null, 'Venner')), h('label', {class:'searchbox'}, h('span', {svg:ICONS.search, 'aria-hidden':'true'}), q), results, groupBox, allBox,
+    h('div', {class:'planlist', style:'margin-top:20px'}, act(ICONS.useradd, 'Inviter noen til Yaffle', 'De lager en egen bruker', invite), act(ICONS.cal, 'Vis planene i kalenderen', 'iPhone eller Google', () => calendarSheet())));
 }
 function friendChips(selected, onChange){
   const fr = S.friends || [];
@@ -2116,11 +2045,11 @@ async function treffForm(t, sub){
     t ? null : h('div', {class:'field'}, h('label', null, 'Hvem'), friendChips(sel, upd)),
     h('div', {class:'field'}, h('label', null, 'Bilde'), h('div', {class:'photo-pick'}, prev, coverLbl,
       (coverId || coverFile) ? h('button', {type:'button', class:'linkbtn', onclick:() => { coverId = null; coverFile = null; showPrev(); }}, 'Fjern') : null)),
-    h('div', {class:'field'}, h('label', null, 'Moduler'), modRow),
+    h('div', {class:'field'}, h('label', null, 'Ekstra'), modRow),
     t ? h('div', {class:'field'}, h('label', null, 'Arrangører'), orgPick) : null,
     h('div', {class:'actions'}, h('span'), btn));
-  openSheet(h('h2', null, (t ? 'Endre ' : 'Nytt ') + pt.label.toLowerCase()),
-    form);
+  if (t) openSheet(h('h2', null, 'Endre ' + pt.label.toLowerCase()), form);
+  else { openSheet(h('h2', {class:'sheet-title'}, 'Ny plan'), planKinds(sub), form); sheet.classList.add('petal'); }
   upd();
 }
 
@@ -2162,9 +2091,10 @@ function chatTime(at){
 }
 function chatBox(tid){
   subscribeChat(tid);
+  const tripChat = S.trips.find(t => t.id === tid && !isTreff(t));
   const list = h('div', {class:'chatlist', role:'log', 'aria-live':'polite', 'aria-label':'Meldinger'});
   const inp = h('textarea', {class:'input chatinput', rows:'1', placeholder:'Skriv en melding …', maxlength:'1000', 'aria-label':'Melding'});
-  const send = h('button', {type:'submit', class:'btn primary chatsend', 'aria-label':'Send'}, 'Send');
+  const send = h('button', {type:'submit', class:'chatsend', 'aria-label':'Send', svg:ICONS.send});
   const draw = () => {
     if (!list.isConnected && list.dataset.drawn){ delete chatViews[tid]; render(); return; }
     list.dataset.drawn = '1';
@@ -2177,7 +2107,7 @@ function chatBox(tid){
         !mine && head ? face(m.by, true) : h('span', {class:'msg-gap'}),
         h('div', {class:'msg-body'},
           head ? h('div', {class:'msg-meta'}, mine ? 'Du' : nameOf(m.by), ' · ', chatTime(m.at)) : null,
-          h('div', {class:'bubble'}, m.text)));
+          m.place && typeof m.place === 'object' ? sharedPlace(tid, m) : h('div', {class:'bubble'}, m.text)));
     }) : [h('p', {class:'muted chat-empty'}, 'Ingen meldinger ennå. Si hei!')]));
     if (atBottom || !list.dataset.scrolled){ list.scrollTop = list.scrollHeight; list.dataset.scrolled = '1'; }
     markChatSeen(tid);
@@ -2193,19 +2123,41 @@ function chatBox(tid){
     try { await S.rdb.collection('trips/' + tid + '/chat').doc().set({by: S.me, text, at: Date.now()}); }
     catch(err){ inp.value = text; grow(); toast('Fikk ikke sendt meldingen. Prøv igjen.'); }
     finally { send.disabled = false; inp.focus(); }
-  }}, inp, send);
+  }}, tripChat ? h('button', {type:'button', class:'roundbtn soft', 'aria-label':'Del et sted', svg:ICONS.pin, onclick:() => ideaSheet(null, {share: async d => {
+    const place = {title:d.title, place:d.place, lat:d.lat ?? null, lng:d.lng ?? null, category:d.category, wiki:d.wiki || '', link:d.link || '', photoUrl:d.photoUrl || ''};
+    try { await S.rdb.collection('trips/' + tid + '/chat').doc().set({by:S.me, text:d.title, place, at:Date.now()}); chatSheet(tid, tripChat.title); }
+    catch(e){ toast('Fikk ikke delt stedet. Prøv igjen.'); }
+  }})}) : null, inp, send);
   const box = h('section', {class:'chatbox', 'aria-label':'Chat'}, list, form);
   setTimeout(draw, 0);
   return box;
 }
-function chatSheet(tid, title){
-  openSheet(h('h2', null, 'Chat' + (title ? ': ' + title : '')), chatBox(tid));
+function openChat(t){ if (isTreff(t)) treffSheet(t.id, 'chat'); else chatSheet(t.id, t.title); }
+function chatListView(){
+  S.trips.forEach(t => subscribeChat(t.id));
+  const last = t => (S.chat[t.id] || []).slice(-1)[0];
+  const list = S.trips.filter(t => last(t) || !isPast(t)).sort((a, b) => ((last(b) || {}).at || 0) - ((last(a) || {}).at || 0) || (String(a.start) < String(b.start) ? -1 : 1));
+  return [h('div', {class:'pagehead'}, h('h1', null, 'Chat')),
+    list.length ? h('div', {class:'planlist'}, list.map(t => { const m = last(t), n = unreadChat(t.id);
+      return h('button', {type:'button', class:'row planrow' + (n ? ' unread' : ''), onclick:() => openChat(t)}, planThumb(t),
+        h('span', {class:'row-txt'}, h('span', {class:'chatrow-top'}, h('b', null, t.title || 'Plan'), m ? h('small', null, chatTime(m.at)) : null),
+          h('span', {class:'chatrow-msg'}, h('small', null, m ? (m.by === S.me ? 'Du' : nameOf(m.by)) + ': ' + m.text : 'Ingen meldinger ennå'), n ? h('b', {class:'chatbadge'}, n) : null)));
+    })) : h('div', {class:'empty'}, h('p', null, 'Hver plan får sin egen chat. Lag en plan for å komme i gang.'))];
 }
-function chatButton(tid, title, cls){
-  subscribeChat(tid);
-  const n = unreadChat(tid);
-  return h('button', {type:'button', class:(cls || 'countpill') + ' chatbtn', 'aria-label': n ? 'Chat, ' + n + ' nye meldinger' : 'Chat', onclick: e => { e.stopPropagation(); chatSheet(tid, title); }},
-    h('span', {svg:ICONS.chat, style:'display:inline-flex'}), 'Chat', n ? h('b', {class:'chatbadge'}, n) : null);
+function chatSheet(tid, title){
+  openSheet(h('h2', {class:'sheet-title'}, title || 'Chat'), chatBox(tid));
+  sheet.classList.add('tall', 'chat');
+}
+// Et sted delt i chatten: kort med knapp som legger det inn i turen
+function sharedPlace(tid, m){
+  const p = m.place, t = S.trips.find(x => x.id === tid);
+  const added = S.sharedAdded || (S.sharedAdded = new Set());
+  const has = added.has(m.id) || (tid === S.tripId && S.ideas.some(i => i.title === p.title));
+  const btn = t && !isTreff(t) ? h('button', {type:'button', class:'btn soft wide', disabled:has || null, onclick: async () => {
+    btn.disabled = true;
+    if (await addIdea({title:String(p.title || ''), place:String(p.place || ''), lat:p.lat ?? null, lng:p.lng ?? null, category:String(p.category || ''), wiki:String(p.wiki || ''), link:String(p.link || ''), photoUrl:String(p.photoUrl || '')}, tid)){ added.add(m.id); btn.textContent = 'Lagt til i Steder'; } else btn.disabled = false;
+  }}, has ? 'Lagt til i Steder' : 'Legg til i Steder') : null;
+  return h('div', {class:'bubble placebubble'}, h('div', {class:'row'}, ideaThumb(p), h('span', {class:'row-txt'}, h('b', null, p.title || 'Sted'), h('small', null, catOf(p.category)[0]))), btn);
 }
 
 /* ---------- hvem tar med hva (fest og arrangement) ---------- */
@@ -2234,7 +2186,7 @@ function bringBox(t){
     const items = (S.bring[tid] || []).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
     const c = bringCount(tid);
     list.replaceChildren(
-      items.length ? h('p', {class:'bring-sum'}, c.taken + ' av ' + c.all + ' er tatt') : null,
+      items.length ? h('p', {class:'bring-sum'}, c.taken + ' av ' + c.all + ' er tatt') : '',
       ...items.map(it => {
         const mine = it.takenBy === S.me, taken = !!it.takenBy;
         let armed = false;
@@ -2288,7 +2240,7 @@ function pollsBox(t){
     wrap.replaceChildren(
       ...polls.map(p => pollCard(t, p)),
       isOrganizer(t) ? h('button', {type:'button', class:'addcard', onclick:() => pollForm(t)}, h('b', null, '+'), 'Ny avstemning')
-        : polls.length ? null : h('p', {class:'muted'}, 'Ingen avstemninger ennå.'));
+        : polls.length ? '' : h('p', {class:'muted'}, 'Ingen avstemninger ennå.'));
   };
   pollViews[tid] = draw;
   setTimeout(draw, 0);

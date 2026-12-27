@@ -2,33 +2,10 @@
 // (window.claude.use('db' | 'user' | 'assets')). Swapping Claude's built-in
 // storage for Supabase here means src/app.js stays almost unchanged.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.117.3";
-import * as CONFIG from "./config.js?v=20261114d";
+import * as CONFIG from "./config.js?v=20261227a";
 const { SUPABASE_URL, SUPABASE_ANON_KEY, BUCKET } = CONFIG;
 
-// Logo: Vaffelplan er standard. Veiskille kan testes fra profilen (lagres bare på denne enheten).
-const LOGOS = {
-  vaffel: { label: "Vaffelplan", lockup: "/brand/yay-waffle/yay-waffles-app.svg", inline: true, icons: { svg: "/favicon.svg", ico: "/favicon.ico", apple: "/apple-touch-icon.png" },
-    svg: '<svg viewBox="16 16 224 224"><path fill="currentColor" fill-rule="evenodd" d="M78.5 16 H177.5 C 208.5 16 240 47.5 240 78.5 V177.5 C 240 208.5 208.5 240 177.5 240 H78.5 C 47.5 240 16 208.5 16 177.5 V78.5 C 16 47.5 47.5 16 78.5 16 Z M60.0 42.0 H98.0 A18 18 0 0 1 116.0 60.0 V98.0 A18 18 0 0 1 98.0 116.0 H60.0 A18 18 0 0 1 42.0 98.0 V60.0 A18 18 0 0 1 60.0 42.0 Z M158.0 42.0 H196.0 A18 18 0 0 1 214.0 60.0 V98.0 A18 18 0 0 1 196.0 116.0 H158.0 A18 18 0 0 1 140.0 98.0 V60.0 A18 18 0 0 1 158.0 42.0 Z M60.0 140.0 H98.0 A18 18 0 0 1 116.0 158.0 V196.0 A18 18 0 0 1 98.0 214.0 H60.0 A18 18 0 0 1 42.0 196.0 V158.0 A18 18 0 0 1 60.0 140.0 Z M177.0 214.0 C 147.0 194.0 135.0 174.0 137.0 158.0 C 139.0 142.0 153.0 134.0 163.0 134.0 C 171.0 134.0 175.0 140.0 177.0 146.0 C 179.0 140.0 183.0 134.0 191.0 134.0 C 201.0 134.0 215.0 142.0 217.0 158.0 C 219.0 174.0 207.0 194.0 177.0 214.0 Z"/></svg>' },
-  veiskille: { label: "Veiskille", lockup: "/brand/veiskille/veiskille-horizontal-green.svg", icons: { svg: "/brand/veiskille/favicon.svg", ico: "/brand/veiskille/favicon.ico", apple: "/brand/veiskille/apple-touch-icon.png" },
-    svg: '<svg viewBox="20 12 216 228"><path fill="none" stroke="currentColor" stroke-width="48" stroke-linecap="round" d="M56 44 C 56 106 128 108 128 156 M200 44 C 200 106 128 108 128 156 L 128 212"/></svg>' },
-};
-window.yaffleLogo = {
-  list: Object.entries(LOGOS).map(([id, l]) => ({ id, label: l.label })),
-  current() { try { const v = localStorage.getItem("yaffle-logo"); return LOGOS[v] ? v : "vaffel"; } catch (e) { return "vaffel"; } },
-  svg() { return LOGOS[this.current()].svg; },
-  lockup() { return LOGOS[this.current()].lockup; },
-  inline() { return !!LOGOS[this.current()].inline; },
-  apply() {
-    const ic = LOGOS[this.current()].icons;
-    const set = (sel, href) => { const el = document.querySelector(sel); if (el) el.setAttribute("href", href); };
-    set('link[rel="icon"][type="image/svg+xml"]', ic.svg); set('link[rel="icon"][sizes]', ic.ico); set('link[rel="apple-touch-icon"]', ic.apple);
-    document.querySelectorAll(".brandmark").forEach((m) => { m.innerHTML = LOGOS[this.current()].svg; });
-    window.dispatchEvent(new Event("yaffle:logo"));
-  },
-  set(id) { try { localStorage.setItem("yaffle-logo", id); } catch (e) {} this.apply(); },
-};
-window.yaffleLogo.apply();
-
+const LOGO = '<svg viewBox="24 24 208 208" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M84 24H172C201.76 24 232 54.24 232 84V172C232 201.76 201.76 232 172 232H84C54.24 232 24 201.76 24 172V84C24 54.24 54.24 24 84 24ZM67 57H85A10 10 0 0 1 95 67V85A10 10 0 0 1 85 95H67A10 10 0 0 1 57 85V67A10 10 0 0 1 67 57ZM119 57H137A10 10 0 0 1 147 67V85A10 10 0 0 1 137 95H119A10 10 0 0 1 109 85V67A10 10 0 0 1 119 57ZM171 57H189A10 10 0 0 1 199 67V85A10 10 0 0 1 189 95H171A10 10 0 0 1 161 85V67A10 10 0 0 1 171 57ZM67 109H85A10 10 0 0 1 95 119V137A10 10 0 0 1 85 147H67A10 10 0 0 1 57 137V119A10 10 0 0 1 67 109ZM128 148.85C110.75 137.35 103.85 125.85 105 116.65C106.15 107.45 114.2 102.85 119.95 102.85C124.55 102.85 126.85 106.3 128 109.75C129.15 106.3 131.45 102.85 136.05 102.85C141.8 102.85 149.85 107.45 151 116.65C152.15 125.85 145.25 137.35 128 148.85ZM171 109H189A10 10 0 0 1 199 119V137A10 10 0 0 1 189 147H171A10 10 0 0 1 161 137V119A10 10 0 0 1 171 109ZM67 161H85A10 10 0 0 1 95 171V189A10 10 0 0 1 85 199H67A10 10 0 0 1 57 189V171A10 10 0 0 1 67 161ZM119 161H137A10 10 0 0 1 147 171V189A10 10 0 0 1 137 199H119A10 10 0 0 1 109 189V171A10 10 0 0 1 119 161ZM171 161H189A10 10 0 0 1 199 171V189A10 10 0 0 1 189 199H171A10 10 0 0 1 161 189V171A10 10 0 0 1 171 161Z"></path></svg>';
 const app = document.getElementById("app");
 const h = (tag, attrs = {}, ...kids) => {
   const el = document.createElement(tag);
@@ -43,20 +20,8 @@ const h = (tag, attrs = {}, ...kids) => {
       el.append(c instanceof Node ? c : document.createTextNode(String(c)));
   return el;
 };
-const brand = () =>
-  h(
-    "div",
-    { class: "top" },
-    h(
-      "div",
-      { class: "brand" },
-      (() => {
-        if (window.yaffleLogo.inline()) { const im = document.createElement("img"); im.className = "brandlock"; im.src = window.yaffleLogo.lockup(); im.alt = "Yay, waffles"; return im; }
-        const m = document.createElement("span"); m.className = "brandmark"; m.setAttribute("aria-hidden", "true"); m.innerHTML = window.yaffleLogo.svg();
-        const b = document.createElement("b"); b.textContent = "Yaffle"; const w = document.createElement("span"); w.style.display = "contents"; w.append(m, b); return w;
-      })(),
-    ),
-  );
+const mark = (cls) => { const m = document.createElement("span"); m.className = cls; m.setAttribute("aria-hidden", "true"); m.innerHTML = LOGO; return m; };
+const brand = () => h("div", { class: "top" }, h("div", { class: "brand" }, mark("brandmark"), h("span", { class: "wordmark" }, "Yaffle")));
 
 if (!SUPABASE_URL || /DITT-PROSJEKT|xxxxx/.test(SUPABASE_URL) || !SUPABASE_ANON_KEY || /…|LIM-INN/.test(SUPABASE_ANON_KEY)) {
   app.replaceChildren(
@@ -86,15 +51,10 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 /* ---------- login screens ---------- */
 // Invitasjonskode fra lenken (?bli-med=KODE) huskes til man er logget inn.
 const INVITE_KEY = "yaffle-invite";
-// Startsiden: video øverst og innlogging rett på siden. Ny konto har egen side.
+// Startsiden: logo, navn og innlogging rett på siden. Ny konto har egen side.
 function startPage(form) {
   document.body.classList.add("has-welcome");
-  const v = document.createElement("video");
-  v.src = "/brand/welcome/yaffle-splash.mp4";
-  v.poster = "/brand/welcome/hero-poster.jpg";
-  v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
-  v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
-  app.replaceChildren(h("div", { class: "welcome" }, h("div", { class: "welcome-in" }, v, h("div", { class: "welcome-fade" }), form)));
+  app.replaceChildren(h("div", { class: "welcome" }, h("div", { class: "welcome-logo" }, mark("welcome-mark"), h("h1", null, "Yaffle"), h("p", null, "Planlegg sammen.")), form));
 }
 function loadingScreen() {
   const v = document.createElement("video");
@@ -157,9 +117,9 @@ function loginScreen(note, mode) {
     h("button", { type: "button", class: "linkbtn", style: "margin-top:12px;align-self:flex-start", onclick: () => loginScreen(null, signup ? "login" : "signup") },
       signup ? "Har du konto? Logg inn" : "Ny her? Lag konto"));
   if (!signup) {
-    if (!note && !pendingInvite()) msg.textContent = "Planlegg sammen.";
+    if (!note && !pendingInvite()) msg.textContent = "";
     form.className = "onboard welcome-bottom"; form.removeAttribute("style");
-    form.replaceChildren(h("h1", null, "Yaffle"), msg, email, pass, btn,
+    form.replaceChildren(msg, email, pass, btn,
       h("button", { type: "button", class: "linkbtn", onclick: () => loginScreen(null, "signup") }, "Ny her? Lag konto"));
     return startPage(form);
   }
@@ -508,7 +468,7 @@ const assets = {
 };
 
 /* ---------- user ---------- */
-const PALETTE = ['#1c1c1e','#3a3a3c','#007aff','#5856d6','#636366','#0060df'];
+const PALETTE = ['#c23f66','#8e2547','#4f6b16','#2a0e18','#a34d2f','#35687c','#6b4a9c','#1f6b52'];
 const colorFor = (s) => {
   let x = 0;
   for (const c of String(s)) x = (x * 31 + c.charCodeAt(0)) | 0;
@@ -634,7 +594,7 @@ async function start(session) {
             ? assets
             : null,
   };
-  await import("./app.js?v=20261114d");
+  await import("./app.js?v=20261227a");
 }
 
 const {

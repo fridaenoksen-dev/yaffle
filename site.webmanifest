@@ -18,8 +18,8 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#6b2e12",
-  "background_color": "#f6f6f2",
+  "theme_color": "#c23f66",
+  "background_color": "#ffffff",
   "display": "standalone",
   "short_name": "Yaffle",
   "start_url": "/"
