@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const blobUrl = id => window.yaffleFiles ? window.yaffleFiles.url(id) : undefined;
-window.addEventListener("yaffle:files", () => render());
+window.addEventListener("yaffle:files", () => { render(); if (itemDetailId && sheet.open) itemDetail(itemDetailId); });
 
 /* ---------- helpers ---------- */
 function h(tag, attrs, ...kids){
@@ -531,10 +531,16 @@ function itemRow(i){
   const st = i.booked === 'no' ? ['todo', 'Må bookes'] : i.pay === 'unpaid' ? ['todo', 'Ikke betalt'] : i.booked === 'yes' ? ['ok', 'Booket'] : null;
   const range = isoDate(i.endDate) && i.endDate !== i.date ? 'til ' + dayLabel(i.endDate, true).toLowerCase() : null;
   return h('button', {type:'button', class:'row', onclick:() => itemDetail(i.id)},
-    h('span', {class:'row-ic', svg:ICONS[kind] || ICONS.other, 'aria-hidden':'true'}),
+    itemThumb(i),
     h('span', {class:'row-txt'}, h('b', null, i.title || KIND_LABEL[kind] || 'Uten navn'),
       h('small', null, i.time ? h('strong', null, i.time) : null, range ? cap(range) : KIND_LABEL[kind] || 'Annet', atts ? h('span', {class:'row-att', svg:ICONS.clip, 'aria-label':atts + ' vedlegg'}) : null)),
     st ? h('span', {class:'pill ' + st[0]}, st[1]) : null);
+}
+// Bookinger viser bildet sitt hvis de har et, ellers ikonet for typen
+function itemThumb(i){
+  const img = ideaImage(i);
+  return h('span', {class:'row-ic', 'aria-hidden':'true'}, h('span', {svg:ICONS[i.kind] || ICONS.other, style:'display:inline-flex'}),
+    img ? h('img', {src:img.src, alt:'', loading:'lazy', referrerpolicy:'no-referrer', onerror: e => e.target.remove()}) : null);
 }
 function ideaThumb(i, cls){
   const img = ideaImage(i), c = catOf(i.category)[1];
@@ -551,7 +557,10 @@ let itemDetailId = null;
 function itemDetail(id){
   const i = S.items.find(x => x.id === id);
   if (!i){ if (itemDetailId && sheet.open) sheet.close(); return; }
-  openSheet(h('div', {class:'itemdetail'}, itemCard(i)));
+  const img = ideaImage(i);
+  const hero = img ? h('div', {class:'detail-hero itemhero'}, h('img', {src:img.src, alt:'', referrerpolicy:'no-referrer', onerror: e => e.target.parentNode.remove()}),
+    img.credit ? h('a', {class:'credit', href:img.page, target:'_blank', rel:'noopener'}, 'Foto: ' + img.credit) : null) : null;
+  openSheet(h('div', {class:'itemdetail' + (hero ? ' hasimg' : '')}, hero, itemCard(i)));
   itemDetailId = id;
 }
 sheet.addEventListener('close', () => { itemDetailId = null; });
@@ -1312,7 +1321,7 @@ function linkFetcher(fields){
       if (j.lat != null && j.lng != null){ got = {lat:j.lat, lng:j.lng, place: fields.place ? fields.place.value.trim() : ''}; filled.push('kartposisjon'); }
       status.textContent = j.partial ? (filled.length ? 'Siden stengte for oppslag, så bare navnet fra lenken ble fylt inn. Legg inn adressen selv.' : 'Siden stengte for oppslag. Fyll inn selv.') : filled.length ? 'Fylte inn ' + listNo(filled) + '. Se over før du lagrer.' : 'Fant ikke noe nytt å fylle inn. Feltene var allerede utfylt.';
     } catch(e){ status.textContent = (e && e.message ? e.message : 'Fikk ikke hentet lenken') + '. Noen sider, som Booking.com og Instagram, stenger for dette.'; }
-    finally { btn.disabled = false; btn.textContent = 'Hent info'; }
+    finally { btn.disabled = false; btn.textContent = 'Hent info'; if (fields.after) fields.after(); }
   };
   btn.addEventListener('click', run);
   fields.link.addEventListener('paste', () => setTimeout(() => { if (/^https?:\/\//i.test(fields.link.value.trim())) run(); }, 30));
@@ -1344,11 +1353,36 @@ function itemSheet(item, day){
   const syncPaid = () => { paidByField.style.display = pay.value === 'paid' ? '' : 'none'; };
   pay.addEventListener('change', syncPaid); syncPaid();
 
-  const lf = linkFetcher({link, title, place, note: details, noteLabel:'detaljer'});
+  /* bilde: eget opplastet bilde går foran bildet fra lenken */
+  const photoUrl = h('input', {type:'hidden', value: it.photoUrl || ''});
+  let photo = it.photo || null, uploading = false;
+  const thumb = h('span', {class:'row-ic itemphoto'});
+  const picLabel = h('span'), rmPic = h('button', {type:'button', class:'linkbtn', onclick:() => { photo = null; photoUrl.value = ''; drawPic(); }}, 'Fjern bildet');
+  const picInput = h('input', {type:'file', accept:'image/png,image/jpeg,image/webp,image/gif', onchange: async ev => {
+    const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+    uploading = true; picLabel.textContent = 'Laster opp …';
+    try { const r = await S.assets.upload(f, f.type ? {folder:S.tripId} : {type:'image/jpeg', folder:S.tripId}); photo = r.id; toast('Bildet er klart. Husk å lagre.'); }
+    catch(e){ toast(e && e.code === 'unsupported_type' ? 'Bruk JPG, PNG eller WEBP (iPhone-bilder: ta et skjermbilde).' : e && e.code === 'too_large' ? 'Bildet er for stort (maks 20 MB).' : 'Fikk ikke lastet opp bildet.'); }
+    uploading = false; drawPic();
+  }});
+  function drawPic(){
+    const has = !!(photo || photoUrl.value), img = ideaImage({photo, photoUrl:photoUrl.value});
+    thumb.replaceChildren(h('span', {svg:ICONS.camera, style:'display:inline-flex', 'aria-hidden':'true'}), ...(img ? [h('img', {src:img.src, alt:'Valgt bilde', referrerpolicy:'no-referrer', onerror: e => e.target.remove()})] : []));
+    if (!uploading) picLabel.textContent = has ? 'Bytt bilde' : 'Last opp bilde';
+    rmPic.hidden = !has;
+  }
+  // Et nettopp opplastet bilde får adressen sin litt senere
+  const onFiles = () => { if (thumb.isConnected) drawPic(); else if (!sheet.open) window.removeEventListener('yaffle:files', onFiles); };
+  window.addEventListener('yaffle:files', onFiles);
+  drawPic();
+  const picField = h('div', {class:'field'}, h('label', null, 'Bilde'), h('div', {class:'photo-pick'}, thumb, S.assets ? h('label', {class:'attach'}, picInput, h('span', {svg:ICONS.clip, style:'display:inline-flex'}), picLabel) : null, rmPic));
+
+  const lf = linkFetcher({link, title, place, note: details, noteLabel:'detaljer', photoUrl, after: drawPic});
   const form = h('form', {class:'form', onsubmit: async e => {
     e.preventDefault();
     if (!title.value.trim()){ title.focus(); return; }
-    const data = {kind, link: link.value.trim(), title:title.value.trim(), date:date.value || '', endDate:endDate.value || '', time:time.value || '', details:details.value.trim(), ref:ref.value.trim(),
+    if (uploading){ toast('Vent til bildet er lastet opp.'); return; }
+    const data = {kind, photo, photoUrl: photoUrl.value, link: link.value.trim(), title:title.value.trim(), date:date.value || '', endDate:endDate.value || '', time:time.value || '', details:details.value.trim(), ref:ref.value.trim(),
       cost: cost.value === '' ? null : Math.max(0, Number(cost.value) || 0), currency:currency.value, booked:booked.value, pay:pay.value, paidBy: pay.value === 'paid' ? (paidBy.value || null) : null, place: place.value.trim()};
     const fetched = lf.pos();
     if (fetched){ data.lat = fetched.lat; data.lng = fetched.lng; }
@@ -1362,6 +1396,7 @@ function itemSheet(item, day){
   }},
     kindRow,
     lf.ui,
+    picField,
     field('Hva', 'f-title', title),
     h('div', {class:'row2'}, field('Dato', 'f-date', date), field('Klokkeslett', 'f-time', time)),
     field(kind === 'stay' || kind === 'parking' ? 'Til og med' : 'Sluttdato (valgfritt)', 'f-end', endDate),

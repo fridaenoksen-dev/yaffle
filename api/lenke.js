@@ -28,6 +28,8 @@ module.exports = async (req, res) => {
     const ld = html ? parseJsonLd(html) : {};
     Object.assign(out, cleanObj({ title: meta.title, description: meta.description, image: meta.image, site: meta.site }));
     Object.assign(out, cleanObj(ld));
+    // Noen sider har ikke merket et delingsbilde: bruk det første store bildet på siden
+    if (!out.image && html && !g) { const img = firstImage(html); if (img) out.image = img; }
     if (g) {
       out.source = "google";
       if (g.name) out.title = g.name;
@@ -170,6 +172,20 @@ function parseMeta(html) {
     image: metas["og:image:secure_url"] || metas["og:image"] || metas["twitter:image"] || metas["twitter:image:src"],
     site: metas["og:site_name"],
   };
+}
+function firstImage(html) {
+  const start = html.search(/<main\b/i);
+  const body = (start > 0 ? html.slice(start) : html).replace(/<!--[\s\S]*?-->|<(script|noscript|nav|footer)\b[\s\S]*?<\/\1>/gi, "");
+  for (const m of body.matchAll(/<img\b[^>]*>/gi)) {
+    const attr = (n) => decodeEntities((new RegExp("\\s" + n + "\\s*=\\s*[\"']([^\"']*)[\"']", "i").exec(m[0]) || [])[1] || "");
+    const src = [attr("data-src"), attr("src")].find((v) => v && !/^(data|blob):/i.test(v));
+    if (!src || /\.(svg|gif|ico)(\?|$)/i.test(src)) continue;
+    if (/logo|icon|sprite|avatar|pixel|tracking|badge|flag|placeholder|spinner/i.test(src + " " + attr("class") + " " + attr("id"))) continue;
+    const w = parseInt(attr("width"), 10), h = parseInt(attr("height"), 10);
+    if ((w && w < 200) || (h && h < 120)) continue;
+    return src;
+  }
+  return "";
 }
 function parseJsonLd(html) {
   const out = {};

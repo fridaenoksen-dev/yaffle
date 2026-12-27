@@ -365,3 +365,12 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none}
 :root:not([data-theme="light"]) .daytag{color:var(--ink)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.tab,.ttabs button)[aria-selected="true"]{background:var(--fog-2)}}
 :root[data-theme="dark"] :is(.tab,.ttabs button)[aria-selected="true"]{background:var(--fog-2)}
+
+/* bilde på bookinger */
+.row-ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-pick > .itemphoto{width:72px;height:72px;border-radius:16px}
+.photo-pick .itemphoto img{width:100%;height:100%;border-radius:0}
+.photo-pick [hidden]{display:none}
+.itemhero{position:relative;margin-top:0}
+.itemhero img{max-height:300px}
+.itemhero .credit{position:absolute;right:10px;bottom:10px;font-size:11px;font-weight:600;background:rgba(0,0,0,.6);color:#fff;padding:3px 8px;border-radius:99px;text-decoration:none}
