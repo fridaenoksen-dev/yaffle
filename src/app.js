@@ -969,13 +969,20 @@ function walkMin(a, b){
   const dy = (a[0] - b[0]) * 111320, dx = (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180);
   return Math.max(1, Math.round(Math.hypot(dx, dy) * 1.3 / 80));
 }
+// Bookinger som er et sted (konsert, middag) vises på kartet sammen med stedene. Fly, taxi og bil gjør det ikke.
+const PIN_CAT = {food:'Mat', activity:'Se', other:'Annet'};
+function bookingPins(){
+  return S.items.filter(i => i.kind === 'food' || i.kind === 'activity' || (i.kind === 'other' && hasPos(i))).map(i => ({...i, day:i.date, category:PIN_CAT[i.kind], label:KIND_LABEL[i.kind], booking:true}));
+}
 function mapView(list){
+  const pins = bookingPins(), all = [...S.ideas, ...pins];
+  if (!S.folder) list = [...list, ...pins.filter(i => S.filter === 'all' || (S.filter === 'planned') === !!isoDate(i.day))];
   if (!mapEl){ mapEl = h('div', {class:'mapbox', role:'region', 'aria-label':'Kart over stedene'}); }
   const days = tripDays();
   if (S.mapDay && !days.includes(S.mapDay)) S.mapDay = null;
-  const dayIdeas = S.mapDay ? S.ideas.filter(i => i.day === S.mapDay && hasPos(i)).sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : 1) : null;
+  const dayIdeas = S.mapDay ? all.filter(i => i.day === S.mapDay && hasPos(i)).sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : 1) : null;
   const shown = dayIdeas || list.filter(hasPos);
-  const missing = (dayIdeas ? S.ideas.filter(i => i.day === S.mapDay) : list).filter(i => !hasPos(i));
+  const missing = (dayIdeas ? all.filter(i => i.day === S.mapDay) : list).filter(i => !hasPos(i));
   const stays = S.items.filter(i => i.kind === 'stay' && hasPos(i));
   locateStays();
   loadLeaflet().then(L => {
@@ -1022,7 +1029,7 @@ function mapView(list){
       m.on('click', () => itemSheet(st)); mapLayers.marks.addLayer(m); pts.push([Number(st.lat), Number(st.lng)]);
     }
     shown.forEach((i, k) => {
-      const [cname, c] = catOf(i.category);
+      const [cat, c] = catOf(i.category), cname = i.label || cat;
       // Bildenål: rund miniatyr med hvit kant og liten spiss, eller kategorifarge med ikon uten bilde
       const img = ideaImage(i);
       const esc = v => String(v).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -1031,7 +1038,7 @@ function mapView(list){
       const html = '<span class="pinb' + (img ? ' has-img' : '') + '" style="' + catStyle(c) + '"><span class="pinb-face">' + (ICONS[c.icon] || ICONS.other) + face2 + '</span>' + num + '</span>';
       const m = L.marker([Number(i.lat), Number(i.lng)], {icon: L.divIcon({className:'', html, iconSize:[46, 54], iconAnchor:[23, 52]}), title:i.title + ' (' + cname + ')', keyboard:true, riseOnHover:true});
       m.bindTooltip(callout(i.title, (dayIdeas && i.time ? i.time + ' · ' : '') + cname), {permanent:true, direction:'right', offset:[8, -28], className:'callout'});
-      m.on('click', () => ideaDetail(i.id)); mapLayers.marks.addLayer(m); pts.push([Number(i.lat), Number(i.lng)]);
+      m.on('click', () => i.booking ? itemDetail(i.id) : ideaDetail(i.id)); mapLayers.marks.addLayer(m); pts.push([Number(i.lat), Number(i.lng)]);
     });
     // Dagsrute: fra der dere bor, gjennom dagens idéer i tidsrekkefølge
     if (dayIdeas && dayIdeas.length){
