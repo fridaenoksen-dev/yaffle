@@ -1698,7 +1698,7 @@ function homeView(){
 }
 // Hurtigknapper: rett til skjemaet for en ny reise, et treff eller et arrangement
 function quickNew(){
-  const b = (id, label, cls, fn) => h('button', {type:'button', class:'quick ' + cls, 'aria-label':(id === 'tur' ? 'Ny ' : 'Nytt ') + label.toLowerCase(), onclick:fn}, h('span', {svg:ICONS[PLAN_TYPES.find(p => p.id === id).icon], 'aria-hidden':'true'}), label);
+  const b = (id, label, cls, fn) => h('button', {type:'button', class:'quick ' + cls, 'aria-label':(id === 'tur' ? 'Ny ' : 'Nytt ') + label.toLowerCase(), onclick:fn}, h('span', {class:'quick-top', 'aria-hidden':'true'}, h('span', {svg:ICONS[PLAN_TYPES.find(p => p.id === id).icon]}), h('span', {class:'quick-plus', svg:ICONS.plus})), label);
   return h('div', {class:'quickrow', role:'group', 'aria-label':'Lag noe nytt'}, b('tur', 'Reise', 'q-trip', () => newTripSheet()), b('treff', 'Treff', 'q-meet', () => treffForm(null, 'treff')), b('arrangement', 'Arrangement', 'q-event', () => treffForm(null, 'arrangement')));
 }
 // Kortet for neste tur: dagene på rad opptil en uke, ellers fra og til
