@@ -99,7 +99,7 @@ const S = {
   packing:[], personal:{}, prep:{}, loaded:{trip:false, items:false, ideas:false, members:false}, confirmed:false, timedOut:false, noDb:false,
   view: (h => h === 'papirer' ? 'penger' : ['plan','ideer','pakk','penger','hjem','chat','venner'].includes(h) ? h : 'plan')(location.hash.slice(1)),
   tripId: null, trips:[], profileDocs:{}, memberDocs:{}, tripMembers:{}, homeTab:'next',
-  filter:'all', boardMode:'tavle', rsvp:{}, chat:{}, chatSubs:{}, bring:{}, polls:{}, friends:null, groups:null, pending:new Set(), joined:false, skipNick:false, flash:new Set(), prevAllIn:null
+  filter:'all', boardMode:'tavle', rsvp:{}, chat:{}, chatSubs:{}, bring:{}, polls:{}, tripItems:{}, friends:null, groups:null, pending:new Set(), joined:false, skipNick:false, flash:new Set(), prevAllIn:null
 };
 try { S.skipNick = sessionStorage.getItem('yaffle-skip-nick') === '1'; } catch(e){}
 
@@ -184,6 +184,7 @@ render();
     for (const t of S.trips) if (!(t.id in S.tripMembers)){
       S.tripMembers[t.id] = [];
       db.collection('trips/' + t.id + '/members').onSnapshot(m => { S.tripMembers[t.id] = m.docs.map(d => d.id); render(); }, () => {});
+      if (!isTreff(t)) db.collection('trips/' + t.id + '/items').onSnapshot(r => { S.tripItems[t.id] = r.docs.map(d => ({id:d.id, ...d.data()})); render(); }, () => {});
       if (isTreff(t)) db.collection('trips/' + t.id + '/rsvp').onSnapshot(r => { S.rsvp[t.id] = Object.fromEntries(r.docs.map(d => [d.id, (d.data() || {}).answer])); render(); }, () => {});
       if (isTreff(t)) db.collection('trips/' + t.id + '/polls').onSnapshot(r => { S.polls[t.id] = r.docs.map(d => ({id:d.id, ...d.data()})); if (pollViews[t.id]) pollViews[t.id](); }, () => {});
       if (isTreff(t)) db.collection('trips/' + t.id + '/bring').onSnapshot(r => { S.bring[t.id] = r.docs.map(d => ({id:d.id, ...d.data()})); if (bringViews[t.id]) bringViews[t.id](); render(); }, () => {});
@@ -1695,14 +1696,34 @@ function homeView(){
         !showPast ? h('button', {type:'button', class:'btn ' + (big ? 'ghost' : 'primary'), style:'margin-top:14px', onclick:() => createSheet()}, big ? 'Lag et treff' : 'Lag en plan') : null)
   ];
 }
+// Kortet for neste tur: dagene på rad opptil en uke, ellers fra og til
 function bigTrip(t){
-  const ids = S.tripMembers[t.id] || [];
-  const nights = isoDate(t.start) && isoDate(t.end) ? Math.round((D(t.end) - D(t.start)) / 864e5) : 0;
+  const ids = S.tripMembers[t.id] || [], start = isoDate(t.start) ? t.start : null, end = start && isoDate(t.end) && t.end > start ? t.end : start;
+  const now = new Date(), today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  const nights = start ? Math.round((D(end) - D(start)) / 864e5) : 0, stay = nights ? nights + (nights === 1 ? ' natt' : ' netter') : '';
+  // Høydepunktet: første konsert, middag eller annen aktivitet som ikke er over
+  const event = start ? (S.tripItems[t.id] || []).filter(i => (i.kind === 'activity' || i.kind === 'food') && i.title && i.date >= start && i.date <= end && i.date >= today)
+    .sort((a, b) => a.date + (a.time || '99') < b.date + (b.time || '99') ? -1 : 1)[0] : null;
+  const on = start && today >= start && today <= end ? today : event ? event.date : null;
+  const wd = d => WD[D(d).getUTCDay()], month = d => MONL[D(d).getUTCMonth()];
+  let when = null, sub;
+  if (!start) sub = t.note || 'Datoer ikke satt';
+  else if (!nights) sub = cap(wd(start)) + ' ' + dateSpan(start, start);
+  else if (nights <= 6){
+    const days = Array.from({length:nights + 1}, (_, k) => new Date(D(start).getTime() + k * 864e5).toISOString().slice(0, 10));
+    sub = cap(month(start)) + (month(end) !== month(start) ? ' og ' + month(end) : '') + ', ' + stay;
+    when = h('span', {class:'bt-days' + (days.length > 5 ? ' tight' : '')}, days.map(d => h('span', {class: d === on ? 'on' : null}, h('small', null, wd(d).slice(0, 3)), h('b', null, D(d).getUTCDate()))));
+  } else {
+    const leg = d => h('span', null, h('small', null, wd(d)), h('b', null, D(d).getUTCDate() + '. ' + (month(d).length > 5 ? MON[D(d).getUTCMonth()] : month(d))));
+    when = h('span', {class:'bt-span'}, leg(start), h('span', {class:'bt-mid'}, stay, h('i', {'aria-hidden':'true'})), leg(end));
+  }
+  // Dagen skrives bare når den ikke alt er markert i raden
+  const evDay = !event || !nights ? '' : event.date === today ? 'i dag' : nights > 6 ? D(event.date).getUTCDate() + '. ' + MON[D(event.date).getUTCMonth()] : event.date === on ? '' : 'på ' + wd(event.date);
   return h('button', {type:'button', class:'bigtrip', onclick:() => openTrip(t.id)}, coverImg(tripCover(t), HUS),
     h('span', {class:'bigtrip-in'},
-      h('span', {class:'bigtrip-row'}, h('span', {class:'bigtrip-title'}, t.title || 'Uten navn'), h('span', {class:'pill ok'}, tripPill(t))),
-      h('span', {class:'bigtrip-row'}, h('span', null, isoDate(t.start) ? dateSpan(t.start, isoDate(t.end) ? t.end : t.start) + (nights ? ', ' + nights + (nights === 1 ? ' natt' : ' netter') : '') : t.note || 'Datoer ikke satt'),
-        ids.length ? h('span', {class:'faces'}, ids.slice(0, 5).map(id => face(id, true))) : null)));
+      h('span', {class:'bigtrip-row'}, h('span', {class:'bigtrip-title'}, t.title || 'Uten navn'), ids.length ? h('span', {class:'faces'}, ids.slice(0, 5).map(id => face(id, true))) : null),
+      !sub && event ? null : h('span', {class:'bigtrip-row bt-sub'}, h('span', null, sub), start && !event ? h('span', {class:'bt-left'}, tripPill(t)) : null), when,
+      event ? h('span', {class:'bigtrip-row'}, h('span', {class:'bt-event'}, h('span', null, event.title), evDay ? h('span', null, evDay) : null), h('span', {class:'bt-left'}, tripPill(t))) : null));
 }
 function planThumb(t){
   if (!isTreff(t)) return coverImg(tripCover(t), HUS, 'planthumb');
