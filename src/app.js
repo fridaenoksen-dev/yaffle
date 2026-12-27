@@ -275,7 +275,7 @@ function render(){
 function view(){
   const loading = S.db && !S.loaded.trip;
   if (S.noDb) return [topBar(), h('div', {class:'empty', style:'margin-top:40px'}, h('h3', null, 'Turen vises ikke her'), h('p', null, 'Får ikke kontakt med databasen. Sjekk innstillingene i src/config.js.'))];
-  if (loading && !S.timedOut) return [topBar(), h('p', {class:'muted', style:'margin-top:60px'}, 'Henter turen …')];
+  if (loading && !S.timedOut) return [window.yaffleLoader ? window.yaffleLoader() : h('p', {class:'muted'}, 'Henter turen …')];
   if (S.db && !S.loaded.trip && S.timedOut) return [topBar(), h('div', {class:'notice'}, 'Får ikke kontakt med turen akkurat nå. Sjekk nettet, så prøver siden igjen av seg selv.')];
 
   if (S.me && S.canWrite && S.loaded.profiles && !S.skipNick && !(S.profileDocs[S.me] && S.profileDocs[S.me].nick)) return [topBar(), onboard()];
@@ -1739,7 +1739,9 @@ function invitedSheet(t, step){
   openSheet(head, h('div', {class:'invited'}, body));
   sheet.classList.add('photo');
 }
-function newTripSheet(){
+async function newTripSheet(){
+  await loadFriends();
+  const sel = new Set();
   const title = h('input', {class:'input', placeholder:'F.eks. København', maxlength:'40'});
   const note = h('input', {class:'input', placeholder:'F.eks. Jentetur', maxlength:'60'});
   const start = h('input', {class:'input', type:'date'});
@@ -1752,14 +1754,35 @@ function newTripSheet(){
     btn.disabled = true; btn.textContent = 'Lager turen …';
     const { data, error } = await window.yaffleRpc('create_trip', {p_title:title.value.trim(), p_note:note.value.trim(), p_start:start.value, p_end:end.value});
     if (error || !data){ btn.disabled = false; btn.textContent = 'Lag turen'; toast('Fikk ikke laget turen. Prøv igjen.'); return; }
+    if (sel.size) try { await rpc('add_trip_members', {p_trip: data, p_users: [...sel]}); } catch(err){ toast('Turen er laget, men vennene ble ikke lagt til. Legg dem til fra turen.'); await new Promise(r => setTimeout(r, 2500)); }
     openTrip(data);
   }},
     field('Hvor skal dere?', 'n-title', title), field('Hva slags tur', 'n-note', note),
     h('div', {class:'row2'}, field('Avreise', 'n-start', start), field('Hjemreise', 'n-end', end)),
-    h('p', {class:'muted', style:'margin:0;font-size:14px'}, 'Når turen er laget, kan du invitere gjengen med en lenke.'),
+    (S.friends || []).length ? h('div', {class:'field'}, h('label', null, 'Hvem skal være med?'), friendChips(sel)) : null,
+    h('p', {class:'muted', style:'margin:0;font-size:14px'}, (S.friends || []).length ? 'Andre kan du invitere med en lenke når turen er laget.' : 'Når turen er laget, kan du invitere gjengen med en lenke.'),
     h('div', {class:'actions'}, btn));
   openSheet(h('h2', {class:'sheet-title'}, 'Ny plan'), planKinds('tur'), h('div', {class:'planart'}, coverImg(null, HUS)), form);
   sheet.classList.add('petal');
+}
+// Venner som allerede har Yaffle legges rett til i turen. Lenken er for alle andre.
+function addFriendsBox(){
+  const inTrip = new Set([S.me, ...memberIds()]);
+  const free = (S.friends || []).filter(p => !inTrip.has(p.id));
+  if (!free.length) return null;
+  const sel = new Set();
+  const btn = h('button', {type:'button', class:'btn lime wide', hidden:true, onclick: async () => {
+    const ids = [...sel]; btn.disabled = true; btn.textContent = 'Legger til …';
+    try {
+      await rpc('add_trip_members', {p_trip: S.tripId, p_users: ids});
+      for (const id of ids) if (!S.members[id]) S.members[id] = {};
+      const names = ids.map(id => (free.find(p => p.id === id) || {}).nick || 'Noen');
+      toast(names.length > 3 ? names.length + ' venner er med på turen' : listNo(names) + ' er med på turen');
+      render(); inviteSheet();
+    } catch(e){ toast(e.message); btn.disabled = false; upd(); }
+  }});
+  const upd = () => { btn.hidden = !sel.size; btn.textContent = 'Legg til ' + (sel.size === 1 ? (free.find(p => sel.has(p.id)) || {}).nick : sel.size + ' venner'); };
+  return h('div', {class:'addfriends'}, h('h3', null, 'Venner på Yaffle'), friendChips(sel, upd, inTrip), btn);
 }
 async function inviteSheet(reset){
   const t = S.trip || {}, days = tripDays(), ids = memberIds();
@@ -1767,13 +1790,14 @@ async function inviteSheet(reset){
     h('div', {class:'ticket-foot'}, h('span', {class:'faces'}, ids.slice(0, 6).map(id => face(id, true))), h('span', {class:'ticket-logo', 'aria-hidden':'true'}, h('span', {class:'brandmark', svg:LOGO}), h('span', {class:'wordmark'}, 'Yaffle')))));
   const show = (...kids) => { openSheet(h('h2', {class:'sheet-title'}, 'Inviter gjengen'), ticket(), ...kids); sheet.classList.add('berry'); };
   show(h('p', {class:'berry-note'}, 'Lager lenke …'));
-  const { data: code, error } = await window.yaffleRpc(reset ? 'reset_invite' : 'create_invite', {p_trip:S.tripId});
+  const [{ data: code, error }] = await Promise.all([window.yaffleRpc(reset ? 'reset_invite' : 'create_invite', {p_trip:S.tripId}), loadFriends()]);
+  const friends = S.canWrite ? addFriendsBox() : null;
   if (!sheet.open || !sheet.classList.contains('berry')) return;
-  if (error || !code){ show(h('p', {class:'berry-note'}, 'Fikk ikke laget en lenke. Prøv igjen.')); return; }
+  if (error || !code){ show(friends, h('p', {class:'berry-note'}, 'Fikk ikke laget en lenke. Prøv igjen.')); return; }
   const url = location.origin + location.pathname + '?bli-med=' + code;
   const copy = async () => { try { await navigator.clipboard.writeText(url); toast('Lenken er kopiert'); } catch(e){ toast(url); } };
-  show(h('p', {class:'berry-note'}, 'Alle med lenken kan bli med på turen.'),
-    h('button', {type:'button', class:'btn lime wide', onclick:() => navigator.share ? navigator.share({title:'Bli med på ' + (t.title || 'tur') + ' i Yaffle', url}).catch(() => {}) : copy()}, h('span', {svg:ICONS.share, style:'display:inline-flex', 'aria-hidden':'true'}), navigator.share ? 'Del lenken' : 'Kopier lenken'),
+  show(friends, h('p', {class:'berry-note'}, friends ? 'Er noen ikke på Yaffle ennå? Send dem lenken.' : 'Alle med lenken kan bli med på turen.'),
+    h('button', {type:'button', class:'btn wide ' + (friends ? 'deep' : 'lime'), onclick:() => navigator.share ? navigator.share({title:'Bli med på ' + (t.title || 'tur') + ' i Yaffle', url}).catch(() => {}) : copy()}, h('span', {svg:ICONS.share, style:'display:inline-flex', 'aria-hidden':'true'}), navigator.share ? 'Del lenken' : 'Kopier lenken'),
     navigator.share ? h('button', {type:'button', class:'btn deep wide', onclick:copy}, 'Kopier lenken') : null,
     h('button', {type:'button', class:'linkbtn', onclick:() => inviteSheet(true)}, 'Lag ny lenke (den gamle slutter å virke)'));
 }
@@ -1964,12 +1988,14 @@ function buildFriends(){
   return h('div', {class:'friends'}, h('div', {class:'pagehead'}, h('h1', null, 'Venner')), h('label', {class:'searchbox'}, h('span', {svg:ICONS.search, 'aria-hidden':'true'}), q), results, groupBox, allBox,
     h('div', {class:'planlist', style:'margin-top:20px'}, act(ICONS.useradd, 'Inviter noen til Yaffle', 'De lager en egen bruker', invite), act(ICONS.cal, 'Vis planene i kalenderen', 'iPhone eller Google', () => calendarSheet())));
 }
-function friendChips(selected, onChange){
-  const fr = S.friends || [];
+// skip: de som allerede er med, vises ikke
+function friendChips(selected, onChange, skip){
+  const out = skip || new Set(), fr = (S.friends || []).filter(p => !out.has(p.id));
+  const groups = (S.groups || []).map(g => ({name:g.name, members:g.members.filter(id => fr.some(p => p.id === id))}));
   const wrap = h('div', {class:'pick'});
   const draw = () => {
     wrap.replaceChildren(
-      ...(S.groups || []).filter(g => g.members.length).map(g => {
+      ...groups.filter(g => g.members.length).map(g => {
         const on = g.members.every(id => selected.has(id));
         return h('button', {type:'button', class:'pickchip group', 'aria-pressed': String(on), onclick:() => { g.members.forEach(id => on ? selected.delete(id) : selected.add(id)); draw(); onChange && onChange(); }}, g.name);
       }),

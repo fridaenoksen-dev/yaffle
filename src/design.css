@@ -234,11 +234,11 @@ dialog.sheet.berry{background:#c23f66;color:#fff}
 .berry h2.sheet-title,.berry .linkbtn{color:#fff}
 .berry .close{background:#a9335a;color:#fff}
 .berry .grab{background:rgba(255,255,255,.4)}
-.berry .sheet-in{display:grid;gap:12px;justify-items:center}
+.berry .sheet-in{display:grid;grid-auto-rows:max-content;gap:12px;justify-items:center}
 .berry .sheet-in > .sheet-title{justify-self:stretch}
 .berry-note{margin:10px 0 2px;font-size:15px;text-align:center}
 .ticket{width:min(100%,320px);background:#fff;color:#2a0e18;border-radius:28px;overflow:hidden}
-.ticket .cover{display:block;width:100%;height:190px;object-fit:cover}
+.ticket .cover{display:block;width:100%;height:140px;object-fit:cover}
 .ticket-in{padding:20px 22px;display:grid;gap:10px;font-size:16px;font-weight:600}
 .ticket-in > b{font:400 48px/.98 var(--display);color:#c23f66;overflow-wrap:anywhere}
 .ticket-foot{display:flex;justify-content:space-between;align-items:center;border-top:2px dashed #f0ccd6;padding-top:14px;margin-top:4px}
@@ -351,7 +351,13 @@ textarea.input.chatinput{height:50px;min-height:50px;border-radius:26px;padding:
 .authtop{display:flex;min-height:44px;align-items:center}
 .authback{width:44px;height:44px;border:0;border-radius:50%;background:var(--fog);font-size:22px;line-height:1;color:var(--ink);padding:0}
 .loading{position:fixed;inset:0;background:var(--canvas);display:grid;place-items:center;z-index:1}
-.loading video{width:min(64vw,260px);aspect-ratio:1;display:block;-webkit-mask-image:radial-gradient(circle,#000 44%,transparent 66%);mask-image:radial-gradient(circle,#000 44%,transparent 66%)}
+.loading svg{width:112px;height:112px;display:block}
+.ld-w{fill:var(--accent)}
+.ld-c{fill:var(--canvas);animation:ldfill 1.6s calc(var(--n)*.1s) ease-in-out infinite}
+.ld-h{fill:var(--canvas);transform-box:fill-box;transform-origin:center;animation:ldbeat 1.6s ease-in-out infinite}
+@keyframes ldfill{0%,55%,100%{fill:var(--canvas)}15%,35%{fill:var(--ok)}}
+@keyframes ldbeat{0%,60%,100%{transform:scale(1)}75%{transform:scale(1.22)}}
+@media (prefers-reduced-motion:reduce){.ld-c,.ld-h{animation:none}}
 @media (max-width:360px){.bn-item{width:70px}.fchip{padding:0 11px}.tab{font-size:14px}}
 .form,.field{grid-template-columns:minmax(0,1fr)}
 .row2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -374,3 +380,11 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none}
 .itemhero{position:relative;margin-top:0}
 .itemhero img{max-height:300px}
 .itemhero .credit{position:absolute;right:10px;bottom:10px;font-size:11px;font-weight:600;background:rgba(0,0,0,.6);color:#fff;padding:3px 8px;border-radius:99px;text-decoration:none}
+
+/* venner rett inn i turen */
+.addfriends{justify-self:stretch;display:grid;gap:14px;margin-top:10px}
+.addfriends h3{margin:0;font-size:17px;font-weight:600}
+.addfriends .pick{justify-content:flex-start}
+.berry .pickchip,.berry .pickchip.group{background:#a9335a;color:#fff}
+.berry .pickchip[aria-pressed="true"],.berry .pickchip.group[aria-pressed="true"]{background:var(--ok);color:var(--ok-ink)}
+.addfriends [hidden]{display:none}
