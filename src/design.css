@@ -75,6 +75,10 @@ b,strong{font-weight:600}
 .thumbimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .thumbimg.big{width:76px;height:76px;border-radius:16px}
 .thumbimg.big svg{width:28px;height:28px}
+.row.joined,.row:has(+ .joined){position:relative}
+.row.joined::before,.row:has(+ .joined)::after{content:"";position:absolute;left:25px;width:2px;background:var(--fog-2)}
+.row.joined::before{top:0;bottom:calc(50% + 26px)}
+.row:has(+ .joined)::after{top:calc(50% + 26px);bottom:0}
 .row-txt{flex:1;min-width:0;display:grid;gap:2px;justify-items:start}
 .row-txt > *{max-width:100%}
 .row-txt b{font-size:16px;line-height:1.3;letter-spacing:-.01em;overflow-wrap:anywhere}
@@ -424,3 +428,12 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none}
 .quick-top{display:flex;align-items:center;justify-content:space-between}
 .quick-plus{display:grid;place-items:center;width:28px;height:28px;margin:-3px -4px -3px 0;border-radius:50%;background:#fff;color:#8e2547}
 .quick-plus svg{width:16px;height:16px;stroke-width:2.6}
+
+/* transport: avgang og ankomst */
+.routetimes{display:flex;align-items:center;gap:18px;grid-column:1/-1;padding:14px 18px;border-radius:16px;background:var(--fog);color:var(--ink)}
+.routetimes > span{display:grid;gap:2px}
+.routetimes > span:last-child{text-align:right}
+.routetimes small{font-size:13px;font-weight:500;color:var(--muted)}
+.routetimes b{font:400 32px/1 var(--display);white-space:nowrap}
+.routetimes i{position:relative;flex:1;min-width:20px;height:2px;border-radius:2px;background:var(--accent)}
+.routetimes i::after{content:"";position:absolute;right:1px;top:-3px;width:6px;height:6px;border:solid var(--accent);border-width:2px 2px 0 0;transform:rotate(45deg)}

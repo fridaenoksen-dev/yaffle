@@ -33,6 +33,8 @@ const ICONS = {
   camera:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.500-2.500h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3"/></svg>',
   send:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
   flight:'<svg width="20" height="20" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>',
+  ferry:'<svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3v3M7.500 10.500V6h9v4.500"/><path d="M5 17.500 3.500 12.500 12 9.500l8.500 3-1.500 5"/><path d="M3 20.500c1.500 0 1.500-1 3-1s1.500 1 3 1 1.500-1 3-1 1.500 1 3 1 1.500-1 3-1 1.500 1 3 1"/></svg>',
+  bus:'<svg width="20" height="20" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="14" rx="3"/><path d="M5 12h14M12 4v8M8 18v2M16 18v2"/><circle cx="8.500" cy="15" r=".8"/><circle cx="15.500" cy="15" r=".8"/></svg>',
   car:'<svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 16V12l2-5h10l2 5v4"/><path d="M3 16h18v2H3z"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/><path d="M5 12h14"/></svg>',
   taxi:'<svg width="20" height="20" viewBox="0 0 24 24"><path d="M10 4h4v3"/><path d="M5 16V12l2-5h10l2 5v4"/><path d="M3 16h18v2H3z"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></svg>',
   parking:'<svg width="20" height="20" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg>',
@@ -58,9 +60,24 @@ const ICONS = {
   grid:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="4" y="4" width="7" height="9" rx="2"/><rect x="13" y="4" width="7" height="5" rx="2"/><rect x="4" y="15" width="7" height="5" rx="2"/><rect x="13" y="11" width="7" height="9" rx="2"/></svg>'
 };
 const KINDS = [
-  ['car','Bil'],['parking','Parkering'],['flight','Fly'],['taxi','Taxi'],['stay','Overnatting'],['food','Mat'],['activity','Aktivitet'],['other','Annet']
+  ['flight','Fly'],['ferry','Ferje'],['train','Tog'],['bus','Buss'],['car','Bil'],['taxi','Taxi'],['parking','Parkering'],['stay','Overnatting'],['food','Mat'],['activity','Aktivitet'],['other','Annet']
 ];
 const KIND_LABEL = Object.fromEntries(KINDS);
+/* ---------- transport ---------- */
+const ROUTES = ['flight', 'ferry', 'train', 'bus'];   // har avgang og ankomst
+const TRAVEL = [...ROUTES, 'car', 'taxi', 'parking'];
+const isTravel = k => TRAVEL.includes(k);
+const hasArrival = k => isTravel(k) && k !== 'parking';
+// Ruter kan komme fram en annen dag. På bil betyr sluttdatoen at leien varer, så den teller ikke.
+const arrivesLater = i => ROUTES.includes(i.kind) && isoDate(i.date) && isoDate(i.endDate) && i.endDate > i.date;
+// Klokkeslett, og det som skal stå etter: «08:00–11:15», eller «14:00» og «fremme søn 14. kl. 10:00».
+// short: uten ankomsttid, for planen viser ankomsten på dagen den skjer
+function whenOf(i, short){
+  const later = isoDate(i.endDate) && i.endDate !== i.date, end = hasArrival(i.kind) ? i.endTime || '' : '';
+  const day = later ? dayLabel(i.endDate, true).toLowerCase() + (end && !(short && arrivesLater(i)) ? ' kl. ' + end : '') : '';
+  return {time: i.time && end && !later ? i.time + '–' + end : i.time || '',
+    note: later ? (arrivesLater(i) ? 'fremme ' : 'til ') + day : end && !i.time ? 'fremme ' + end : ''};
+}
 const CUR = {NOK:'kr', PLN:'zł', EUR:'€'};
 
 const CATS = {
@@ -493,15 +510,17 @@ function planView(){
   const cols = days.map(day => {
     // Bookinger uten klokkeslett (f.eks. taxi) plasseres foran neste booking med klokkeslett, etter rekkefølgen de ble lagt inn
     const dayItems = S.items.filter(i => i.date === day).sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || (a.createdAt || 0) - (b.createdAt || 0));
+    const landed = S.items.filter(i => arrivesLater(i) && i.endDate === day).map(i => i.endTime || '00:00').sort().pop();
     const eff = new Map();
     dayItems.forEach((it, k) => {
       if (it.time){ eff.set(it, it.time + '|1'); return; }
       const next = dayItems.slice(k + 1).find(x => x.time), prev = dayItems.slice(0, k).reverse().find(x => x.time);
-      eff.set(it, next ? next.time + '|0' : prev ? prev.time + '|2' : '00:00|0');
+      eff.set(it, next ? next.time + '|0' : prev ? prev.time + '|2' : landed ? landed + '|2' : '00:00|0');
     });
-    const key = e => (e.type === 'item' ? eff.get(e.x) : (e.x.time ? e.x.time + '|1' : '99:99|9')) + '|' + String(e.x.order != null ? e.x.order : 999).padStart(4,'0') + '|' + (e.x.createdAt || 0);
+    const key = e => (e.type === 'item' ? eff.get(e.x) : e.type === 'arrival' ? (e.x.endTime || '00:00') + '|0' : (e.x.time ? e.x.time + '|1' : '99:99|9')) + '|' + String(e.x.order != null ? e.x.order : 999).padStart(4,'0') + '|' + (e.x.createdAt || 0);
     const entries = [
       ...dayItems.map(i => ({type:'item', x:i})),
+      ...S.items.filter(i => arrivesLater(i) && i.endDate === day).map(i => ({type:'arrival', x:i})),
       ...S.ideas.filter(i => i.day === day).map(i => ({type:'idea', x:i}))
     ].sort((a, b) => key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0);
     const sleeping = stays.filter(s => s.date < day && s.endDate > day);
@@ -512,14 +531,14 @@ function planView(){
         S.canWrite ? h('button', {type:'button', class:'roundbtn soft', 'aria-label':'Legg til ' + dayLabel(day).toLowerCase(), onclick:() => addToDaySheet(day), svg:ICONS.plus}) : null),
       where.length ? h('p', {class:'pday-where'}, where.join(' → ')) : null,
       weatherLine(day),
-      entries.map(e => e.type === 'item' ? itemRow(e.x) : plannedIdeaRow(e.x)),
+      entries.map((e, k) => e.type === 'item' ? itemRow(e.x, onTheWay(e) && k > 0 && onTheWay(entries[k - 1])) : e.type === 'arrival' ? arrivalRow(e.x) : plannedIdeaRow(e.x)),
       !entries.length ? h('p', {class:'muted pday-empty'}, 'Ingen planer ennå') : null,
       sleeping.map(s => h('p', {class:'sleep'}, h('span', {svg:ICONS.stay, 'aria-hidden':'true'}), 'Dere bor på ' + s.title)));
   });
   const loose = S.items.filter(i => !days.includes(i.date));
   if (loose.length) cols.push(h('section', {class:'pday'},
     h('div', {class:'pday-head'}, h('h2', null, 'Uten dato ', h('span', null, 'utenfor turdatoene'))),
-    loose.sort((a,b) => sortKey(a) < sortKey(b) ? -1 : 1).map(itemRow)));
+    loose.sort((a,b) => sortKey(a) < sortKey(b) ? -1 : 1).map(i => itemRow(i))));
   if (!cols.length) return [h('div', {class:'empty'}, h('h3', null, 'Ingen datoer ennå'), h('p', null, 'Legg inn når turen starter og slutter, så får hver dag sin egen plan.'), S.canWrite ? h('button', {class:'btn primary', style:'margin-top:14px', onclick:() => tripSheet()}, 'Velg datoer') : null)];
   const jump = day => { const el = document.getElementById('dag-' + day); if (el) el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'}); };
   const chips = h('div', {class:'daypick', role:'group', 'aria-label':'Gå til dag'},
@@ -527,14 +546,22 @@ function planView(){
   if (!S.jumpedToday && days.includes(todayIso) && todayIso !== days[0]){ S.jumpedToday = true; setTimeout(() => jump(todayIso), 60); }
   return [days.length > 1 ? chips : null, prepCard(), h('div', {class:'pdays'}, cols)];
 }
-function itemRow(i){
+// Transport som kommer rett etter hverandre bindes sammen med en strek, så reisen leses som én
+const onTheWay = e => e.type === 'arrival' || (e.type === 'item' && isTravel(e.x.kind));
+function arrivalRow(i){
+  return h('button', {type:'button', class:'row', onclick:() => itemDetail(i.id)}, itemThumb(i),
+    h('span', {class:'row-txt'}, h('b', null, i.title || KIND_LABEL[i.kind]), h('small', null, i.endTime ? h('strong', null, i.endTime) : null, 'Fremme')));
+}
+function itemRow(i, joined){
   const kind = i.kind || 'other', atts = (i.attachments || []).length;
   const st = i.booked === 'no' ? ['todo', 'Må bookes'] : i.pay === 'unpaid' ? ['todo', 'Ikke betalt'] : i.booked === 'yes' ? ['ok', 'Booket'] : null;
-  const range = isoDate(i.endDate) && i.endDate !== i.date ? 'til ' + dayLabel(i.endDate, true).toLowerCase() : null;
-  return h('button', {type:'button', class:'row', onclick:() => itemDetail(i.id)},
+  const w = whenOf(i, true), label = KIND_LABEL[kind] || 'Annet';
+  // «Ferje Kristiansand → Hirtshals» trenger ikke «Ferje» en gang til under
+  const said = isTravel(kind) && w.time && String(i.title || '').toLowerCase().startsWith(label.toLowerCase());
+  return h('button', {type:'button', class:'row' + (joined ? ' joined' : ''), onclick:() => itemDetail(i.id)},
     itemThumb(i),
     h('span', {class:'row-txt'}, h('b', null, i.title || KIND_LABEL[kind] || 'Uten navn'),
-      h('small', null, i.time ? h('strong', null, i.time) : null, range ? cap(range) : KIND_LABEL[kind] || 'Annet', atts ? h('span', {class:'row-att', svg:ICONS.clip, 'aria-label':atts + ' vedlegg'}) : null)),
+      h('small', null, w.time ? h('strong', null, w.time) : null, w.note ? cap(w.note) : said ? null : label, atts ? h('span', {class:'row-att', svg:ICONS.clip, 'aria-label':atts + ' vedlegg'}) : null)),
     st ? h('span', {class:'pill ' + st[0]}, st[1]) : null);
 }
 // Bookinger viser bildet sitt hvis de har et, ellers ikonet for typen
@@ -569,7 +596,7 @@ function addToDaySheet(day){
   const opt = (icon, t, d, fn) => h('button', {type:'button', class:'typecard', onclick:fn}, h('span', {class:'typeicon', svg:icon, 'aria-hidden':'true'}), h('span', {class:'typetxt'}, h('b', null, t), h('span', null, d)));
   openSheet(h('h2', null, dayLabel(day)), h('div', {class:'typegrid'},
     opt(ICONS.pin, 'Et sted', 'Restaurant, kafé, museum eller noe dere vil se', () => ideaSheet(null, {day})),
-    opt(ICONS.flight, 'En booking', 'Fly, overnatting, taxi eller billetter, med kvittering', () => itemSheet(null, day))));
+    opt(ICONS.flight, 'En booking', 'Fly, ferje, tog, overnatting eller billetter, med kvittering', () => itemSheet(null, day))));
 }
 
 /* ---------- før dere reiser: apper og ting å ordne ---------- */
@@ -725,18 +752,27 @@ function fileChip(a){
   return h('a', {class:'file', href:src, target:'_blank', rel:'noopener'}, h('span', {class:'ph'}, 'PDF'), h('span', null, a.name || 'Fil'));
 }
 
+// Avgang og ankomst side om side, når begge er kjent
+function routeTimes(i){
+  const later = isoDate(i.endDate) && i.endDate !== i.date;
+  if (!hasArrival(i.kind) || !i.time || !(i.endTime || later)) return null;
+  const route = ROUTES.includes(i.kind);
+  const end = (label, day, time) => h('span', null, h('small', null, label), h('b', null, time || dayLabel(day, true)), later && time ? h('small', null, dayLabel(day, true)) : null);
+  return h('div', {class:'routetimes'}, end(route ? 'Avgang' : 'Fra', i.date, i.time), h('i', {'aria-hidden':'true'}), end(route ? 'Ankomst' : 'Til', later ? i.endDate : i.date, i.endTime));
+}
 function itemCard(i){
   const kind = i.kind || 'other';
-  const range = isoDate(i.endDate) && i.endDate !== i.date ? dayLabel(i.date, true) + ' – ' + dayLabel(i.endDate, true) : null;
+  const times = routeTimes(i), w = whenOf(i), range = isTravel(kind) ? (w.note ? cap(w.note) : null) : isoDate(i.endDate) && i.endDate !== i.date ? dayLabel(i.date, true) + ' – ' + dayLabel(i.endDate, true) : null;
   const cost = Number(i.cost) > 0 ? money(Number(i.cost), i.currency) : null;
   const atts = i.attachments || [];
   const input = h('input', {type:'file', accept:'image/*,application/pdf', multiple:true, onchange: ev => { const f = [...ev.target.files]; ev.target.value = ''; attach(i, f); }});
   return h('article', {class:'card'},
     h('div', {class:'tile ' + kind, svg: ICONS[kind] || ICONS.other, 'aria-hidden':'true'}),
     h('div', {class:'body-col'},
-      h('div', {class:'kicker'}, i.time ? h('span', {class:'time'}, i.time) : null, h('span', null, KIND_LABEL[kind] || 'Annet'), range ? h('span', null, range) : null),
+      h('div', {class:'kicker'}, w.time && !times ? h('span', {class:'time'}, w.time) : null, h('span', null, KIND_LABEL[kind] || 'Annet'), range && !times ? h('span', null, range) : null),
       h('h3', null, i.title || 'Uten navn'),
       i.details ? h('p', {class:'details'}, i.details) : null,
+      isTravel(kind) && i.place ? h('a', {class:'cardlink', href:'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(i.place), target:'_blank', rel:'noopener'}, 'Finn veien til ' + i.place + ' ↗') : null,
       safeUrl(i.link) ? h('a', {class:'cardlink', href:safeUrl(i.link), target:'_blank', rel:'noopener'}, 'Åpne lenke ↗') : null,
       (i.ref || cost) ? h('div', {class:'meta'},
         i.ref ? h('span', null, 'Ref ', h('button', {class:'refbtn', title:'Kopier', onclick: async () => { try { await navigator.clipboard.writeText(i.ref); toast('Kopiert: ' + i.ref); } catch(e){ toast('Kunne ikke kopiere. Ref: ' + i.ref); } }}, i.ref)) : null,
@@ -744,6 +780,7 @@ function itemCard(i){
       ) : null
     ),
     S.canWrite ? h('button', {class:'iconbtn edit', onclick:() => itemSheet(i)}, 'Endre') : h('span'),
+    times,
     (bookedPill(i) || payPill(i) || (inPoland() && (i.kind === 'taxi' || i.kind === 'stay'))) ? h('div', {class:'pills'}, bookedPill(i), payPill(i),
       inPoland() && (i.kind === 'taxi' || i.kind === 'stay') ? h('button', {class:'pill neutral', onclick:() => taxiScreen(/→\s*flyplass/i.test(i.title || '') ? 'airport' : 'home')}, h('span', {svg:ICONS.taxi, style:'display:inline-flex'}), 'Vis taxisjåføren') : null) : null,
     (atts.length || S.assets) ? h('div', {class:'files'},
@@ -752,11 +789,6 @@ function itemCard(i){
     ) : null
   );
 }
-
-
-/* ---------- samlet reisevei ---------- */
-const TRAVEL = ['car', 'parking', 'flight', 'taxi'];
-// Slår sammen transport som kommer etter hverandre på en dag til én blokk (minst to ledd)
 
 
 /* ---------- board ---------- */
@@ -970,7 +1002,7 @@ function walkMin(a, b){
   const dy = (a[0] - b[0]) * 111320, dx = (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180);
   return Math.max(1, Math.round(Math.hypot(dx, dy) * 1.3 / 80));
 }
-// Bookinger som er et sted (konsert, middag) vises på kartet sammen med stedene. Fly, taxi og bil gjør det ikke.
+// Bookinger som er et sted (konsert, middag) vises på kartet sammen med stedene. Transport gjør det ikke.
 const PIN_CAT = {food:'Mat', activity:'Se', other:'Annet'};
 function bookingPins(){
   return S.items.filter(i => i.kind === 'food' || i.kind === 'activity' || (i.kind === 'other' && hasPos(i))).map(i => ({...i, day:i.date, category:PIN_CAT[i.kind], label:KIND_LABEL[i.kind], booking:true}));
@@ -1342,15 +1374,43 @@ function listNo(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ')
 
 function itemSheet(item, day){
   const it = item || {kind:'flight', date: day || tripDays()[0] || '', booked:'yes', pay:'unknown', currency:'NOK'};
-  let kind = it.kind || 'other';
-  const kindRow = h('div', {class:'kinds', role:'group', 'aria-label':'Type'}, KINDS.map(([k, l]) => h('button', {type:'button', 'aria-pressed': String(k === kind), onclick: e => { kind = k; kindRow.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); }}, l)));
-  const title = h('input', {class:'input', value: it.title || '', placeholder:'F.eks. Fly Torp → Gdańsk', maxlength:'120', required:true});
+  let kind = it.kind || 'other', form = null;
+  const kindRow = h('div', {class:'kinds', role:'group', 'aria-label':'Type'}, KINDS.map(([k, l]) => h('button', {type:'button', 'aria-pressed': String(k === kind), onclick: e => { kind = k; syncKind(); kindRow.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); }}, l)));
+  const title = h('input', {class:'input', value: it.title || '', maxlength:'120', required:true});
   const date = h('input', {class:'input', type:'date', value: it.date || ''});
   const endDate = h('input', {class:'input', type:'date', value: it.endDate || ''});
   const time = h('input', {class:'input', type:'time', value: it.time || ''});
+  const endTime = h('input', {class:'input', type:'time', value: it.endTime || ''});
+  const timeField = field('Klokkeslett', 'f-time', time), endTimeField = field('Ankomst', 'f-endtime', endTime), endField = field('Sluttdato (valgfritt)', 'f-end', endDate);
+  const endRow = h('div', null, endField, endTimeField);
+  // Feltene følger typen: ruter har avgang og ankomst, resten har klokkeslett
+  function syncKind(){
+    const moves = ROUTES.includes(kind), arr = hasArrival(kind);
+    title.placeholder = 'F.eks. ' + ({flight:'Torp → Gdańsk', ferry:'Kristiansand → Hirtshals', train:'Kristiansand → Oslo', bus:'Flybuss til sentrum', car:'Kjøre til ferja', taxi:'Taxi til hotellet', parking:'Parkering på Torp', stay:'Hotellet', food:'Middag', activity:'Konsert'}[kind] || 'Billetter');
+    timeField.firstChild.textContent = moves ? 'Avgang' : arr ? 'Fra kl.' : 'Klokkeslett';
+    endTimeField.firstChild.textContent = moves ? 'Ankomst' : 'Til kl.';
+    endField.firstChild.textContent = moves ? 'Ankomstdato' : kind === 'stay' || kind === 'parking' ? 'Til og med' : 'Sluttdato (valgfritt)';
+    endTimeField.style.display = arr ? '' : 'none';
+    endField.style.display = kind === 'taxi' && !endDate.value ? 'none' : '';
+    endRow.className = arr && endField.style.display !== 'none' ? 'row2' : '';
+    placeField.firstChild.textContent = isTravel(kind) ? 'Hvor reisen starter' : 'Adresse';
+    place.placeholder = {flight:'F.eks. Kjevik', ferry:'F.eks. ferjeterminalen i Kristiansand', train:'F.eks. Kristiansand stasjon', bus:'F.eks. rutebilstasjonen'}[kind] || (isTravel(kind) ? 'Adresse eller sted' : 'Brukes til kartet');
+    limitEnd();
+    // Transport: rute og tider først. Ellers: lenken først, for den fyller ut resten
+    if (form) isTravel(kind) ? endRow.after(lf.ui, picField) : kindRow.after(lf.ui, picField);
+  }
+  // Ankomst kan ikke være før avgang. Flyttes avreisen, følger ankomstdatoen med
+  function limitEnd(){ if (ROUTES.includes(kind) && date.value) endDate.min = date.value; else endDate.removeAttribute('min'); }
+  let lastDate = date.value;
+  date.addEventListener('change', () => {
+    if (ROUTES.includes(kind) && isoDate(lastDate) && isoDate(date.value) && isoDate(endDate.value))
+      endDate.value = new Date(D(endDate.value).getTime() + D(date.value).getTime() - D(lastDate).getTime()).toISOString().slice(0, 10);
+    if (isoDate(date.value)) lastDate = date.value;
+    limitEnd();
+  });
   const details = h('textarea', {class:'input', placeholder:'Tider, adresse, hvem kjører …', maxlength:'1000'}, it.details || '');
   const ref = h('input', {class:'input', value: it.ref || '', placeholder:'Bookingnummer', maxlength:'60'});
-  const place = h('input', {class:'input', value: it.place || '', placeholder:'Brukes til kartet', maxlength:'200'});
+  const place = h('input', {class:'input', value: it.place || '', maxlength:'200'}), placeField = field('Adresse', 'f-place', place);
   const link = h('input', {class:'input', id:'f-link', value: it.link || '', placeholder:'https://', maxlength:'600', inputmode:'url'});
   const cost = h('input', {class:'input', type:'number', inputmode:'decimal', min:'0', step:'1', value: it.cost != null && it.cost !== '' ? String(it.cost) : '', placeholder:'0'});
   const currency = h('select', {class:'input'}, Object.keys(CUR).map(c => h('option', {value:c, selected: (it.currency || 'NOK') === c}, c)));
@@ -1386,15 +1446,19 @@ function itemSheet(item, day){
   const picField = h('div', {class:'field'}, h('label', null, 'Bilde'), h('div', {class:'photo-pick'}, thumb, S.assets ? h('label', {class:'attach'}, picInput, h('span', {svg:ICONS.clip, style:'display:inline-flex'}), picLabel) : null, rmPic));
 
   const lf = linkFetcher({link, title, place, note: details, noteLabel:'detaljer', photoUrl, after: drawPic});
-  const form = h('form', {class:'form', onsubmit: async e => {
+  form = h('form', {class:'form', onsubmit: async e => {
     e.preventDefault();
     if (!title.value.trim()){ title.focus(); return; }
     if (uploading){ toast('Vent til bildet er lastet opp.'); return; }
-    const data = {kind, photo, photoUrl: photoUrl.value, link: link.value.trim(), title:title.value.trim(), date:date.value || '', endDate:endDate.value || '', time:time.value || '', details:details.value.trim(), ref:ref.value.trim(),
+    if (ROUTES.includes(kind) && date.value && endDate.value && endDate.value < date.value){ toast('Dere kan ikke være fremme før avgang. Sjekk datoene.'); endDate.focus(); return; }
+    const data = {kind, photo, photoUrl: photoUrl.value, link: link.value.trim(), title:title.value.trim(), date:date.value || '', endDate:endDate.value || '', time:time.value || '', endTime: hasArrival(kind) ? endTime.value || '' : '', details:details.value.trim(), ref:ref.value.trim(),
       cost: cost.value === '' ? null : Math.max(0, Number(cost.value) || 0), currency:currency.value, booked:booked.value, pay:pay.value, paidBy: pay.value === 'paid' ? (paidBy.value || null) : null, place: place.value.trim()};
+    // Over natta: ankomst tidligere på døgnet enn avgang betyr dagen etter
+    if (ROUTES.includes(kind) && isoDate(data.date) && !data.endDate && data.time && data.endTime && data.endTime < data.time)
+      data.endDate = new Date(D(data.date).getTime() + 864e5).toISOString().slice(0, 10);
     const fetched = lf.pos();
     if (fetched){ data.lat = fetched.lat; data.lng = fetched.lng; }
-    else if (data.place && (data.place !== (it.place || '') || !hasPos(it))){
+    else if (data.place && !isTravel(kind) && (data.place !== (it.place || '') || !hasPos(it))){
       const pos = await geocode(data.place);
       if (pos){ data.lat = pos.lat; data.lng = pos.lng; } else toast('Fant ikke adressen på kartet. Prøv å skrive den mer nøyaktig.');
     }
@@ -1406,11 +1470,11 @@ function itemSheet(item, day){
     lf.ui,
     picField,
     field('Hva', 'f-title', title),
-    h('div', {class:'row2'}, field('Dato', 'f-date', date), field('Klokkeslett', 'f-time', time)),
-    field(kind === 'stay' || kind === 'parking' ? 'Til og med' : 'Sluttdato (valgfritt)', 'f-end', endDate),
+    h('div', {class:'row2'}, field('Dato', 'f-date', date), timeField),
+    endRow,
     field('Detaljer', 'f-details', details),
     field('Bookingnummer', 'f-ref', ref),
-    field('Adresse', 'f-place', place),
+    placeField,
     h('div', {class:'row3'}, field('Pris totalt', 'f-cost', cost), field('Valuta', 'f-cur', currency)),
     h('div', {class:'row2'}, field('Booking', 'f-booked', booked), field('Betaling', 'f-pay', pay)),
     paidByField,
@@ -1418,6 +1482,7 @@ function itemSheet(item, day){
       item ? deleteBtn('Slett', () => write('items/' + item.id, () => S.db.doc('items/' + item.id).delete())) : h('span'),
       h('button', {class:'btn primary', type:'submit'}, item ? 'Lagre' : 'Legg til'))
   );
+  syncKind();
   openSheet(h('h2', null, item ? 'Endre booking' : 'Ny booking'), form);
 }
 
